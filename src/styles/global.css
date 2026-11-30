@@ -49,6 +49,12 @@ p {
   margin: 0;
 }
 
+/* The diagram's « Décider » states toggle [hidden]; author display rules
+ * must not show them. */
+[hidden] {
+  display: none !important;
+}
+
 a {
   color: var(--braise-ink);
 }
@@ -431,61 +437,6 @@ a {
   }
 }
 
-/* ---------- Statement (Le constat) ---------- */
-.statement {
-  max-width: none;
-  padding: 2rem 1.5rem;
-  border-radius: var(--radius-xl);
-  background: linear-gradient(135deg, var(--prune), var(--prune-2));
-  color: var(--on-dark);
-  box-shadow: var(--shadow-l);
-}
-
-.statement > * {
-  max-width: 48rem;
-}
-
-.statement p {
-  margin-bottom: 1.5rem;
-  font-size: 1rem;
-  line-height: 1.65;
-  color: var(--brume);
-}
-
-.statement .eyebrow {
-  margin-bottom: 0.5rem;
-  font-size: 0.75rem;
-  color: var(--braise);
-}
-
-.band .statement__title {
-  margin-bottom: 1rem;
-  font-size: 1.5rem;
-  line-height: 1.3;
-  font-weight: 700;
-  color: var(--on-dark);
-}
-
-.statement .statement__punch {
-  margin-bottom: 0;
-  font-weight: 700;
-  color: var(--on-dark);
-}
-
-@media (min-width: 768px) {
-  .statement {
-    padding: 3rem;
-  }
-
-  .statement p {
-    font-size: 1.125rem;
-  }
-
-  .band .statement__title {
-    font-size: 1.875rem;
-  }
-}
-
 /* ---------- Pillars ---------- */
 .pillars {
   display: grid;
@@ -533,22 +484,97 @@ a {
   color: var(--muted-foreground);
 }
 
-/* ---------- Hub (Comment ça marche) ----------
- * Three zones: questions, hub, answers. Stacked below 1024px, side by side
- * above. Cards are offset, not in a straight column.
- *
- * The dimmed state, the links and the dot only exist under html[data-flux]
- * (set by public/scripts/hub.js) and outside prefers-reduced-motion.
- * Dimmed stays readable: opacity 0.62 on ink keeps AA on white. Only opacity,
- * border and shadow change, never size or position. */
-.hub {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  row-gap: 3rem;
+/* ---------- What it does (section 1 bis) ---------- */
+/* Beats ".section-head p" (size, colour, top margin of the subtitle). */
+.section-head .eyebrow {
+  margin: 0 0 0.75rem;
+  font-size: 0.75rem;
+  color: var(--braise-ink);
 }
 
-.hub-links {
+.what {
+  display: grid;
+  gap: 1rem;
+  max-width: var(--width-text);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.what__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  background: var(--card);
+  box-shadow: var(--shadow-s);
+}
+
+.what__icon {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: 0;
+}
+
+.what__item p {
+  color: var(--muted-foreground);
+}
+
+/* The title on its own line, the text on the next. */
+.what__item strong {
+  display: block;
+  margin-bottom: 0.125rem;
+  color: var(--foreground);
+}
+
+/* ---------- Flow (Comment ça se passe) ----------
+ * Phone first: the head (legends and the La Petite Boîte IA box), then one
+ * block per entry: sentence, label, answer. From 1024px: three columns, the
+ * prune box (.flow__box) spans the middle column behind the labels, so each
+ * label sits inside the box, level with its sentence and its answer.
+ *
+ * The links, the pulse and the active state only exist under html[data-flux]
+ * (set by public/scripts/hub.js) and outside prefers-reduced-motion. Nothing
+ * is dimmed: the active entry is outlined, so every text keeps its contrast. */
+.flow-context {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 40rem;
+  margin: 0 auto 2.5rem;
+  padding: 0;
+  list-style: none;
+  font-size: 1.0625rem;
+  color: var(--foreground);
+}
+
+.flow-context li {
+  position: relative;
+  padding-left: 1.25rem;
+}
+
+.flow-context li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.6em;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--braise);
+}
+
+.flow {
+  position: relative;
+}
+
+.flow__box {
+  display: none;
+}
+
+.flow-links {
   display: none;
   position: absolute;
   inset: 0;
@@ -556,206 +582,667 @@ a {
   height: 100%;
   overflow: visible;
   pointer-events: none;
-  z-index: 0;
-}
-
-.hub-zone {
-  position: relative;
   z-index: 1;
 }
 
-.hub-legend {
-  margin-bottom: 1rem;
-  text-align: center;
+.flow__head,
+.flow__rows {
+  position: relative;
+  z-index: 2;
 }
 
-.hub-legend__title {
-  font-size: 0.75rem;
+.flow__head {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.flow__legend {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--muted-foreground);
 }
 
-.hub-legend__sub {
-  margin-top: 0.25rem;
-  font-size: 0.875rem;
-  color: var(--muted-foreground);
-}
-
-.hub-cards {
-  display: flex;
-  flex-direction: column;
-  gap: 0.875rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.hub-card {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  padding: 0.875rem 1rem;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-l);
-  box-shadow: var(--shadow-s);
-  transition: opacity 400ms ease, border-color 400ms ease, box-shadow 400ms ease;
-}
-
-/* Modest offset when stacked: it keeps the links' gutter free. */
-.hub-card:nth-child(odd) {
-  margin: 0 1.25rem 0 0.75rem;
-}
-
-.hub-card:nth-child(even) {
-  margin: 0 0 0 2rem;
-}
-
-.hub-card__text {
-  display: block;
-  font-size: 0.875rem;
-  line-height: 1.4;
-  color: var(--foreground);
-}
-
-.hub-card__detail {
-  display: block;
-  margin-top: 0.25rem;
-  font-size: 0.75rem;
-  color: var(--muted-foreground);
-}
-
-.hub-bubble {
+.flow__icon {
   flex: none;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 1.75rem;
   height: 1.75rem;
   border-radius: var(--radius-pill);
-  background: var(--braise-soft);
-  color: var(--braise-ink);
+  background: var(--muted);
+  color: var(--foreground);
 }
 
-.hub-bubble--out {
+.flow__icon--out {
   background: var(--success-subtle);
   color: var(--success);
 }
 
-.hub-core {
-  padding: 1.75rem 1.5rem;
+.flow-core {
+  padding: 1.25rem;
   border-radius: var(--radius-xl);
   background: var(--prune);
+  color: var(--on-dark);
   text-align: center;
-  box-shadow: var(--shadow-l);
+  box-shadow: var(--shadow-m);
 }
 
-.hub-core__name {
+.flow-core__name {
   font-family: var(--font-display);
   font-size: 1.125rem;
-  font-weight: 700;
-  color: var(--on-dark);
+  font-weight: 800;
 }
 
-.hub-core__tag {
-  margin-top: 0.25rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--braise);
-}
-
-.hub-terms {
+.flow-core__steps {
   display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  margin: 1.25rem 0 0;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.375rem;
+  margin: 0.75rem 0 0;
   padding: 0;
   list-style: none;
 }
 
-.hub-term {
-  padding: 0.5rem 0.75rem;
+.flow-core__steps li {
+  padding: 0.25rem 0.625rem;
   border: 1px solid var(--on-dark-border);
-  border-radius: var(--radius-m);
+  border-radius: var(--radius-pill);
   background: var(--on-dark-fill);
-  color: var(--on-dark);
-  font-size: 0.875rem;
+  color: var(--brume);
+  font-size: 0.8125rem;
   font-weight: 700;
-  transition: opacity 400ms ease, background-color 400ms ease, border-color 400ms ease, box-shadow 400ms ease, color 400ms ease;
 }
 
-.hub-line {
+.flow__rows {
+  display: grid;
+  gap: 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flow-row {
+  display: grid;
+}
+
+.flow-row__say,
+.flow-row__answer {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  background: var(--card);
+  box-shadow: var(--shadow-s);
+  transition: border-color 400ms ease, box-shadow 400ms ease;
+}
+
+.flow-row__say p {
+  color: var(--foreground);
+}
+
+.flow-row__text {
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.flow-row__source {
+  margin-top: 0.25rem;
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+}
+
+.flow-row__answers {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Phone: the link is a vertical line, the label a pill on it. */
+.flow-row__label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5rem;
+  padding: 0.75rem 0;
+}
+
+.flow-row__label::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--braise);
+}
+
+.flow-row__label span {
+  position: relative;
+}
+
+.flow-row__label span:not(.fake-btn) {
+  max-width: 18rem;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--braise-ink);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  transition: background-color 400ms ease, color 400ms ease, border-color 400ms ease, box-shadow 400ms ease;
+}
+
+.badge {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--radius-pill);
+  background: var(--success-subtle);
+  color: var(--success);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* Looks like .btn--primary, but it is a span: no focus, no pointer. */
+.fake-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid var(--braise-ink);
+  border-radius: var(--radius-s);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.875rem;
+  font-weight: 700;
+  box-shadow: 0 10px 24px -12px var(--braise-glow);
+  cursor: default;
+  user-select: none;
+  outline: 3px solid transparent;
+  outline-offset: 3px;
+  transition: outline-color 300ms ease;
+}
+
+.flow-line {
   fill: none;
   stroke: var(--brume);
-  stroke-opacity: 0.6;
+  stroke-opacity: 0.7;
   stroke-width: 1.5;
   stroke-dasharray: 4 6;
   transition: stroke 400ms ease, stroke-opacity 400ms ease;
 }
 
-.hub-dot {
+.flow-dot {
   fill: var(--braise);
   opacity: 0;
   filter: drop-shadow(0 0 6px var(--braise));
 }
 
+/* Three grid rows below the head: the three entries (copy.flow.rows in
+ * landing.ts). */
 @media (min-width: 1024px) {
-  .hub {
+  .flow {
+    display: grid;
+    margin: 3rem 0 2.5rem;
     grid-template-columns: minmax(0, 1fr) 17rem minmax(0, 1fr);
-    column-gap: 6rem;
+    grid-template-rows: auto repeat(3, auto);
+    column-gap: 5.5rem;
+    row-gap: 1rem;
+  }
+
+  .flow__box {
+    display: block;
+    position: relative;
+    z-index: 0;
+    grid-column: 2;
+    grid-row: 1 / -1;
+    margin: -1.25rem -1rem;
+    border-radius: var(--radius-xl);
+    background: var(--prune);
+    box-shadow: var(--shadow-l);
+  }
+
+  .flow__head {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    grid-template-columns: subgrid;
+    gap: normal;
+    align-items: center;
+    margin: 0;
+  }
+
+  .flow-core {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .flow-core__steps {
+    gap: 0.25rem;
+    margin-top: 0.5rem;
+  }
+
+  .flow-core__steps li {
+    padding: 0.125rem 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  .flow-row__say,
+  .flow-row__answer {
+    padding: 0.75rem 1rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .flow-row__source {
+    margin-top: 0.125rem;
+  }
+
+  .flow-row .badge {
+    margin-top: 0.375rem;
+  }
+
+  .flow__legend--out {
+    justify-content: flex-end;
+  }
+
+  .flow__rows {
+    grid-column: 1 / -1;
+    grid-row: 2 / -1;
+    grid-template-columns: subgrid;
+    grid-template-rows: subgrid;
+    gap: normal;
+  }
+
+  .flow-row {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
     align-items: center;
   }
 
-  .hub-legend {
-    text-align: left;
+  .flow-row__label {
+    min-height: 0;
+    padding: 0;
   }
 
-  /* Side by side, a bolder offset: four steps, not a column. */
-  .hub-card:nth-child(1) { margin: 0 3rem 0 0; }
-  .hub-card:nth-child(2) { margin: 0 0.5rem 0 2.5rem; }
-  .hub-card:nth-child(3) { margin: 0 2rem 0 1rem; }
-  .hub-card:nth-child(4) { margin: 0 0 0 3.5rem; }
+  .flow-row__label::before {
+    display: none;
+  }
+
+  .flow-row__label span:not(.fake-btn) {
+    display: block;
+    width: 100%;
+    max-width: none;
+    padding: 0.625rem 0.75rem;
+    border-color: var(--on-dark-border);
+    border-radius: var(--radius-m);
+    background: var(--on-dark-fill);
+    color: var(--on-dark);
+    font-size: 0.875rem;
+  }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  html[data-flux] .hub-links {
+@media screen and (prefers-reduced-motion: no-preference) {
+  html[data-flux] .flow-links {
     display: block;
   }
 
-  html[data-flux] .hub-card {
-    opacity: 0.62;
+  html[data-flux] .flow-row__label::before {
+    display: none;
   }
 
-  /* Muted text at 0.62 falls to 2.75:1; ink at 0.62 keeps 4.73:1. */
-  html[data-flux] .hub-card:not([data-active]) .hub-card__detail {
-    color: var(--foreground);
-  }
-
-  html[data-flux] .hub-card[data-active] {
-    opacity: 1;
+  html[data-flux] .flow-row__say[data-active],
+  html[data-flux] .flow-row__answer[data-active] {
     border-color: var(--braise);
     box-shadow: 0 0 0 3px var(--braise-glow), var(--shadow-m);
   }
 
-  html[data-flux] .hub-term {
-    opacity: 0.6;
-  }
-
-  html[data-flux] .hub-term[data-active] {
-    opacity: 1;
-    color: var(--on-braise);
-    background: var(--braise);
+  html[data-flux] .flow-row__label[data-active] span:not(.fake-btn) {
     border-color: var(--braise-soft);
+    background: var(--braise);
+    color: var(--on-braise);
     box-shadow: 0 0 24px var(--braise-glow);
   }
 
-  html[data-flux] .hub-line[data-active] {
+  html[data-flux] .flow-row__label[data-active] .fake-btn {
+    outline-color: var(--ring);
+  }
+
+  html[data-flux] .flow-line[data-active] {
     stroke: var(--braise);
     stroke-opacity: 0.9;
+  }
+}
+
+/* ---------- Prices ----------
+ * Phone first: two compact cards, Enterprise first, no row labels.
+ * From 768px: one table, row labels first, then Enterprise (prune header),
+ * then Starter; the cards are hidden. Both carry the same lines. */
+.band--compact .section-head--tight {
+  max-width: 60rem;
+  margin-bottom: 2rem;
+}
+
+.price-table {
+  display: none;
+}
+
+.offers {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.offer {
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  box-shadow: var(--shadow-s);
+}
+
+.offer__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.offer__name {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--foreground);
+}
+
+.offer__label {
+  display: inline-block;
+  padding: 0.125rem 0.625rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--braise-ink);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.offer__price {
+  margin-top: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+}
+
+.offer__detail {
+  color: var(--muted-foreground);
+}
+
+.offer__items {
+  display: grid;
+  gap: 0.375rem;
+  margin: 1rem 0 1.25rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9375rem;
+}
+
+.offer__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  color: var(--foreground);
+}
+
+.offer__mark {
+  flex: none;
+  margin-top: 0.25em;
+  color: var(--success);
+}
+
+.offer__text {
+  min-width: 0;
+}
+
+.offer__item--later,
+.offer__item--later .offer__mark {
+  color: var(--muted-foreground);
+}
+
+.later {
+  display: inline-block;
+  margin-left: 0.375rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.offer__cta {
+  margin-top: auto;
+}
+
+/* Solid prune, not the gradient: the text pairs are the ones checked on --prune. */
+.offer--dark {
+  border-color: var(--prune-border);
+  background: var(--prune);
+}
+
+.offer--dark .offer__name,
+.offer--dark .offer__price,
+.offer--dark .offer__item {
+  color: var(--on-dark);
+}
+
+.offer--dark .offer__detail,
+.offer--dark .offer__item--later,
+.offer--dark .offer__item--later .offer__mark {
+  color: var(--brume);
+}
+
+.offer--dark .offer__mark {
+  color: var(--braise);
+}
+
+.offer--dark .offer__label,
+.offer--dark .later,
+.price-table__offer--dark .offer__label {
+  border-color: var(--on-dark-border);
+  background: transparent;
+  color: var(--braise);
+}
+
+.offer--dark .later {
+  color: var(--brume);
+}
+
+.offer--dark :focus-visible,
+.price-table__offer--dark :focus-visible {
+  outline-color: var(--braise);
+}
+
+.offers__notes {
+  max-width: 48rem;
+  margin: 1.5rem auto 0;
+  text-align: center;
+  font-size: 0.9375rem;
+  color: var(--muted-foreground);
+}
+
+.offers__reassurance {
+  margin-top: 0.5rem;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+@media (min-width: 768px) {
+  .band--compact {
+    padding: 3rem 0;
+  }
+
+  .band--compact .section-head--tight {
+    margin-bottom: 1.5rem;
+  }
+
+  .offers {
+    display: none;
+  }
+
+  .price-table {
+    display: table;
+    width: 100%;
+    max-width: 76rem;
+    margin: 0 auto;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    text-align: left;
+  }
+
+  .price-table thead td {
+    width: 25%;
+  }
+
+  .price-table__offer {
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--border);
+    border-bottom: 0;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    background: var(--card);
+    vertical-align: top;
+    font-weight: 400;
+  }
+
+  .price-table__offer--dark {
+    border-color: var(--prune-border);
+    background: var(--prune);
+    color: var(--on-dark);
+  }
+
+  .price-table__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 0.75rem;
+  }
+
+  .price-table__name {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--foreground);
+  }
+
+  .price-table__price {
+    display: block;
+    margin-top: 0.375rem;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--foreground);
+  }
+
+  .price-table__monthly {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
+  }
+
+  .price-table__offer--dark .price-table__name,
+  .price-table__offer--dark .price-table__price {
+    color: var(--on-dark);
+  }
+
+  .price-table__offer--dark .price-table__monthly {
+    color: var(--brume);
+  }
+
+  .price-table__deal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-top: 0.25rem;
+  }
+
+  .price-table__cta {
+    flex: none;
+  }
+
+  .price-table tbody th,
+  .price-table tbody td {
+    padding: 0.375rem 1rem;
+    border-top: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  .price-table tbody th {
+    padding-left: 0;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--foreground);
+  }
+
+  .price-table tbody td {
+    border-right: 1px solid var(--border);
+    background: var(--card);
+  }
+
+  .price-table tbody td.price-table__ent {
+    border-left: 1px solid var(--border);
+    background: var(--background);
+  }
+
+  .price-table tbody tr:last-child td {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .price-table tbody tr:last-child td:last-child {
+    border-bottom-right-radius: var(--radius-l);
+  }
+
+  .price-table tbody tr:last-child td.price-table__ent {
+    border-bottom-left-radius: var(--radius-l);
+  }
+
+  .offer__items--inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.125rem 1.25rem;
+    margin: 0;
+    font-size: inherit;
   }
 }
 
@@ -823,6 +1310,22 @@ a {
 @media (min-width: 768px) {
   .compare {
     font-size: 1rem;
+  }
+}
+
+/* The closing line under the table: .accent (serif italic, braise-ink,
+ * 5.92:1 on --card), centred. */
+.compare-closing {
+  max-width: 40rem;
+  margin: 2rem auto 0;
+  text-align: center;
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+
+@media (min-width: 768px) {
+  .compare-closing {
+    font-size: 1.875rem;
   }
 }
 

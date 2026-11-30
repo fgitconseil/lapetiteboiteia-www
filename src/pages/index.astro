@@ -1,140 +1,155 @@
 ---
 import Base from "../layouts/Base.astro";
-import {
-  assistants,
-  comparisons,
-  demoUrl,
-  hubExamples,
-  meta,
-  pillars,
-  questions,
-} from "../data/landing";
+import { SITE_URL } from "../config";
+import { copy, demoUrl, jsonLd, meta } from "../data/landing";
 
+const { hero, what, flow, compare, audiences, pricing, available, faq, final } = copy;
+
+/** Line icons, 24x24, stroke only. Decorative: always aria-hidden. */
 const icons = {
+  file: ["M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z", "M14 2v6h6", "M16 13H8", "M16 17H8"],
+  upload: ["M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z", "M14 2v6h6", "M12 18v-6", "m9 15 3-3 3 3"],
   chat: ["M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"],
-  doc: ["M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z", "M14 2v6h6", "m9 15 2 2 4-4"],
   lock: ["M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z", "M7 11V7a5 5 0 0 1 10 0v4"],
+  book: ["M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20", "M8 7h8", "M8 11h6"],
+  users: ["M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2", "M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z", "M22 21v-2a4 4 0 0 0-3-3.87", "M16 3.13a4 4 0 0 1 0 7.75"],
+  check: ["M20 6 9 17l-5-5"],
+  clock: ["M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z", "M12 6v6l4 2"],
 } as const;
+type IconName = keyof typeof icons;
+const icon = (name: string): readonly string[] => icons[name as IconName];
+
+const offerKeys = ["enterprise", "starter"] as const;
 ---
-<Base title={meta.title} description={meta.description} hub>
+<Base title={meta.title} description={meta.description} hub jsonLd={jsonLd(SITE_URL)}>
   <!-- Hero -->
   <section class="hero">
     <div class="container container--narrow hero__inner">
-      <p class="pill"><span class="pill__dot pill__dot--pulse" aria-hidden="true"></span>RH · CONFORMITÉ · MÉTHODES</p>
-      <h1 class="hero__title">Une mémoire qui <em class="accent">ne ment pas.</em></h1>
-      <p class="hero__lead">Ce que vos équipes choisissent de partager avec leurs assistants IA devient une règle d'entreprise à jour, tranchée par vos responsables, pas par la machine, et servie à tous.</p>
-      <p class="hero__text">Seuls les désaccords remontent. Tout le reste entre seul.</p>
+      <p class="pill"><span class="pill__dot pill__dot--pulse" aria-hidden="true"></span>{hero.eyebrow}</p>
+      <h1 class="hero__title">{hero.titleStart}<em class="accent">{hero.titleAccent}</em></h1>
+      <p class="hero__lead">{hero.lead}</p>
+      <p class="hero__text">{hero.reassurance}</p>
       <div class="actions">
-        <a class="btn btn--primary" href={demoUrl} target="_blank" rel="noopener noreferrer">Voir la démo en 30 minutes</a>
-        <a class="btn btn--secondary" href="#fonctionnement">Découvrir le fonctionnement</a>
+        <a class="btn btn--primary" href={demoUrl} target="_blank" rel="noopener noreferrer">{hero.cta}</a>
+        <a class="btn btn--secondary" href="#fonctionnement">{hero.ctaSecondary}</a>
       </div>
     </div>
   </section>
 
-  <!-- Le constat -->
-  <section class="band band--white" aria-labelledby="titre-constat">
-    <div class="container container--narrow">
-      <div class="statement">
-        <p class="eyebrow eyebrow--on-dark">Le constat</p>
-        <h2 id="titre-constat" class="statement__title">Vos assistants citent un vieux PDF.</h2>
-        <p>L'IA fonctionne très bien pour chacun. Le passage au collectif, lui, bute. On lance un projet documentaire, et quelques mois plus tard les assistants citent une règle périmée. Un expert corrige une réponse, et sa correction reste dans son coin. Et le jour où une équipe partage une mémoire, c'est le dernier qui a parlé qui a raison.</p>
-        <p class="statement__punch">Votre IA n'a pas un problème de mémoire. Elle a un problème de vérité : personne ne tranche.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Garanties -->
-  <section class="band" aria-labelledby="titre-garanties">
+  <!-- 1 bis. Ce que fait La Petite Boîte IA -->
+  <section class="band band--white" aria-labelledby="titre-ce-que-fait">
     <div class="container">
       <div class="section-head">
-        <h2 id="titre-garanties">Vos responsables tranchent, vos IA s'alignent.</h2>
-        <p>Sans projet documentaire à monter : on part de vos documents existants.</p>
+        <p class="eyebrow">{what.eyebrow}</p>
+        <h2 id="titre-ce-que-fait">{what.title}</h2>
+        <p>{what.lead[0]}<br />{what.lead[1]}</p>
       </div>
-      <ul class="pillars">
-        {pillars.map((pillar) => (
-          <li class="card">
-            <span class="card__icon" aria-hidden="true">
+      <ul class="what">
+        {what.items.map((item) => (
+          <li class="what__item">
+            <span class="card__icon what__icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
-                {icons[pillar.icon].map((d) => <path d={d}></path>)}
+                {icon(item.icon).map((d) => <path d={d}></path>)}
               </svg>
             </span>
-            <h3>{pillar.title}</h3>
-            <p>{pillar.body}</p>
+            <p><strong>{item.strong}</strong> {item.rest}</p>
           </li>
         ))}
       </ul>
-      <p class="section-text center">Aucune règle validée ne change sans qu'un responsable l'ait décidé.</p>
+      <p class="section-text center">{what.closing}</p>
     </div>
   </section>
 
-  <!-- Comment ça marche: central hub, examples on a loop (public/scripts/hub.js).
-       Without JavaScript or under prefers-reduced-motion everything is visible. -->
-  <section id="fonctionnement" class="band band--white" aria-labelledby="titre-fonctionnement">
+  <!-- Comment ça se passe: the diagram. Every row is in the markup, row 3
+       already decided: complete without JavaScript. public/scripts/hub.js
+       draws the links and loops a pulse through the central box, plays the
+       « Décider » beat on row 3 (the [data-when] states), only while the
+       diagram is on screen and outside prefers-reduced-motion. -->
+  <section id="fonctionnement" class="band" aria-labelledby="titre-fonctionnement">
     <div class="container">
       <div class="section-head">
-        <h2 id="titre-fonctionnement">Comment ça marche</h2>
+        <h2 id="titre-fonctionnement">{flow.title}</h2>
+        <p>{flow.subtitle}</p>
       </div>
+      <ul class="flow-context">
+        {flow.context.map((line) => <li>{line}</li>)}
+      </ul>
 
-      <div class="hub" data-hub>
-        <svg class="hub-links" aria-hidden="true" focusable="false">
-          {hubExamples.map((_, i) => (
+      <div class="flow" data-flow>
+        <div class="flow__box" aria-hidden="true"></div>
+        <svg class="flow-links" aria-hidden="true" focusable="false">
+          {flow.rows.map((_, i) => (
             <>
-              <path class="hub-line" data-leg="in" data-example={i + 1}></path>
-              <path class="hub-line" data-leg="out" data-example={i + 1}></path>
+              <path class="flow-line" data-row={i} data-leg="in"></path>
+              <path class="flow-line" data-row={i} data-leg="out" data-answer="0"></path>
             </>
           ))}
-          <circle class="hub-dot" r="6"></circle>
+          <circle class="flow-dot" r="6"></circle>
         </svg>
 
-        <div class="hub-zone">
-          <div class="hub-legend">
-            <p class="hub-legend__title">Vos équipes</p>
-            <p class="hub-legend__sub">{assistants.join(", ")}…</p>
-          </div>
-          <ol class="hub-cards">
-            {hubExamples.map((example, i) => (
-              <li class="hub-card hub-card--in" data-example={i + 1}>
-                <span class="hub-bubble" aria-hidden="true">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-                </span>
-                <span>
-                  <span class="hub-card__text">{example.input}</span>
-                  {example.detail && <span class="hub-card__detail">{example.detail}</span>}
-                </span>
-              </li>
-            ))}
-          </ol>
-        </div>
-
-        <div class="hub-zone hub-zone--core">
-          <div class="hub-core">
-            <p class="hub-core__name">La Petite Boîte IA</p>
-            <p class="hub-core__tag">Mémoire arbitrée</p>
-            <ol class="hub-terms">
-              {hubExamples.map((example, i) => (
-                <li class="hub-term" data-example={i + 1}>{example.term}</li>
-              ))}
+        <div class="flow__head">
+          <p class="flow__legend">
+            <span class="flow__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">{icon("chat").map((d) => <path d={d}></path>)}</svg>
+            </span>
+            {flow.teamsHead}
+          </p>
+          <div class="flow-core">
+            <p class="flow-core__name">{flow.coreName}</p>
+            <ol class="flow-core__steps">
+              {flow.coreSteps.map((step) => <li>{step}</li>)}
             </ol>
           </div>
+          <p class="flow__legend flow__legend--out">
+            <span class="flow__icon flow__icon--out" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">{icon("check").map((d) => <path d={d}></path>)}</svg>
+            </span>
+            {flow.assistantsHead}
+          </p>
         </div>
 
-        <div class="hub-zone">
-          <div class="hub-legend">
-            <p class="hub-legend__title">Ce que vos IA répondent</p>
-          </div>
-          <ol class="hub-cards">
-            {hubExamples.map((example, i) => (
-              <li class="hub-card hub-card--out" data-example={i + 1}>
-                <span class="hub-bubble hub-bubble--out" aria-hidden="true">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M20 6 9 17l-5-5"></path></svg>
+        <ol class="flow__rows">
+          {flow.rows.map((row) => (
+            <li class="flow-row" data-flow-row data-flow-decide={row.decision ? "" : undefined}>
+              <div class="flow-row__say" data-flow-say>
+                <span class="flow__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">{icon("chat").map((d) => <path d={d}></path>)}</svg>
                 </span>
-                <span class="hub-card__text">{example.output}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
+                <p><strong>{row.who}</strong>{row.says}</p>
+              </div>
+              <p class="flow-row__label" data-flow-term>
+                {row.decision ? (
+                  <>
+                    <span data-when="pending" hidden>{row.label}</span>
+                    <span class="fake-btn" data-when="deciding" aria-hidden="true" hidden>{row.decision.button}</span>
+                    <span data-when="decided">{row.decision.label}</span>
+                  </>
+                ) : (
+                  <span>{row.label}</span>
+                )}
+              </p>
+              <div class="flow-row__answers">
+                <div class="flow-row__answer" data-flow-answer>
+                  <span class="flow__icon flow__icon--out" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">{icon("check").map((d) => <path d={d}></path>)}</svg>
+                  </span>
+                  <div>
+                    <p class="flow-row__text">{row.answer}</p>
+                    {row.source && <p class="flow-row__source">{row.source}</p>}
+                    {row.decision ? (
+                      <>
+                        <p class="badge" data-when="pending deciding" hidden>{row.badge}</p>
+                        <p class="badge" data-when="decided">{row.decision.badge}</p>
+                      </>
+                    ) : null}
+                  </div>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
-      <p class="section-text center">Exemple fictif : une tutrice propose 3 arrivants par tuteur, la règle dit 2 depuis un incident. La proposition attend la responsable ; d'ici là, tout le monde reçoit 2.</p>
+      <p class="section-text center">{flow.closing}</p>
     </div>
   </section>
 
@@ -142,42 +157,158 @@ const icons = {
   <section id="comparatif" class="band band--white" aria-labelledby="titre-comparatif">
     <div class="container">
       <div class="section-head">
-        <h2 id="titre-comparatif">La différence au quotidien</h2>
-        <p>Ce qui change quand deux versions d'une règle s'opposent.</p>
+        <h2 id="titre-comparatif">{compare.title}</h2>
+        <p>{compare.subtitle}</p>
       </div>
       <div class="table-wrap" tabindex="0" role="region" aria-labelledby="titre-comparatif">
         <table class="compare">
           <thead>
             <tr>
-              <th scope="col">Situation</th>
-              <th scope="col">Une mémoire partagée classique</th>
-              <th scope="col" class="compare__us">La Petite Boîte IA</th>
+              <th scope="col">{compare.headSituation}</th>
+              <th scope="col">{compare.headToday}</th>
+              <th scope="col" class="compare__us">{compare.headUs}</th>
             </tr>
           </thead>
           <tbody>
-            {comparisons.map((row) => (
+            {compare.rows.map((row) => (
               <tr>
                 <th scope="row">{row.situation}</th>
-                <td>{row.assistant}</td>
+                <td>{row.today}</td>
                 <td class="compare__us">{row.lpbia}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      <p class="compare-closing accent">{compare.closing}</p>
     </div>
   </section>
 
-  <!-- Premiers pilotes -->
-  <section class="band band--line" aria-labelledby="titre-pilotes">
+  <!-- Pour qui -->
+  <section class="band" aria-labelledby="titre-pour-qui">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="titre-pour-qui">{audiences.title}</h2>
+      </div>
+      <ul class="pillars">
+        {audiences.items.map((item) => (
+          <li class="card">
+            <h3>{item.name}</h3>
+            <p>{item.scene}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Prix. From 768px: one comparison table, Enterprise left. Below: two
+       compact cards, Enterprise first, without the row labels. Both carry the
+       same lines; CSS shows one or the other. -->
+  <section id="prix" class="band band--white band--compact" aria-labelledby="titre-prix">
+    <div class="container">
+      <div class="section-head section-head--tight">
+        <h2 id="titre-prix">{pricing.title}</h2>
+        <p>{pricing.subtitle}</p>
+      </div>
+
+      <table class="price-table">
+        <thead>
+          <tr>
+            <td></td>
+            {offerKeys.map((key) => {
+              const offer = pricing.offers[key];
+              return (
+                <th scope="col" class:list={["price-table__offer", { "price-table__offer--dark": key === "enterprise" }]}>
+                  <span class="price-table__top">
+                    <span class="price-table__name">{offer.name}</span>
+                    <span class="offer__label">{offer.label}</span>
+                  </span>
+                  <span class="price-table__price">{offer.price}</span>
+                  <span class="price-table__deal">
+                    <span class="price-table__monthly">{offer.monthly}</span>
+                    <a class="btn btn--primary btn--small price-table__cta" href={demoUrl} target="_blank" rel="noopener noreferrer">{offer.cta}</a>
+                  </span>
+                </th>
+              );
+            })}
+          </tr>
+        </thead>
+        <tbody>
+          {pricing.rows.map((row) => (
+            <tr>
+              <th scope="row">{row.label}</th>
+              {offerKeys.map((key) => {
+                const items = row[key];
+                return (
+                  <td class:list={{ "price-table__ent": key === "enterprise" }}>
+                    {items && (
+                      <ul class="offer__items offer__items--inline">
+                        {items.map((item) => (
+                          <li class:list={["offer__item", `offer__item--${item.status}`]}>
+                            {item.status !== "plain" && (
+                              <svg class="offer__mark" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width={item.status === "yes" ? "2.5" : "2"} stroke-linecap="round" stroke-linejoin="round" focusable="false">{icon(item.status === "yes" ? "check" : "clock").map((d) => <path d={d}></path>)}</svg>
+                            )}
+                            <span class="offer__text">
+                              {item.text}
+                              {item.status === "later" && <span class="later">{pricing.later}</span>}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <ul class="offers">
+        {offerKeys.map((key) => {
+          const offer = pricing.offers[key];
+          return (
+            <li class:list={["offer", { "offer--dark": key === "enterprise" }]}>
+              <p class="offer__top">
+                <span class="offer__name">{offer.name}</span>
+                <span class="offer__label">{offer.label}</span>
+              </p>
+              <p class="offer__price">{offer.price}</p>
+              <p class="offer__detail">{offer.monthly}</p>
+              <ul class="offer__items">
+                {pricing.rows.flatMap((row) => row[key] ?? []).map((item) => (
+                  <li class:list={["offer__item", `offer__item--${item.status}`]}>
+                    {item.status !== "plain" && (
+                      <svg class="offer__mark" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width={item.status === "yes" ? "2.5" : "2"} stroke-linecap="round" stroke-linejoin="round" focusable="false">{icon(item.status === "yes" ? "check" : "clock").map((d) => <path d={d}></path>)}</svg>
+                    )}
+                    <span class="offer__text">
+                      {item.text}
+                      {item.status === "later" && <span class="later">{pricing.later}</span>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <a class="btn btn--primary offer__cta" href={demoUrl} target="_blank" rel="noopener noreferrer">{offer.cta}</a>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div class="offers__notes">
+        <p>{pricing.tokens}</p>
+        <p class="offers__reassurance">{pricing.reassurance}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Où nous en sommes -->
+  <section class="band band--line" aria-labelledby="titre-disponible">
     <div class="container container--text center">
-      <p class="pill"><span class="pill__dot" aria-hidden="true"></span>Premiers pilotes</p>
-      <h2 id="titre-pilotes">Où nous en sommes</h2>
-      <p class="section-text">
-        La démo est prête. Nous lançons nos premiers pilotes avec des directions RH, conformité et méthodes, sur leurs propres règles.
-      </p>
+      <p class="pill"><span class="pill__dot" aria-hidden="true"></span>{available.label}</p>
+      <h2 id="titre-disponible">{available.title}</h2>
+      <p class="section-text">{available.text}</p>
       <div class="actions">
-        <a class="btn btn--primary" href={demoUrl} target="_blank" rel="noopener noreferrer">Rejoindre les premiers pilotes</a>
+        <a class="btn btn--primary" href={demoUrl} target="_blank" rel="noopener noreferrer">{available.cta}</a>
       </div>
     </div>
   </section>
@@ -186,11 +317,11 @@ const icons = {
   <section class="band band--white band--line" aria-labelledby="titre-faq">
     <div class="container container--faq">
       <div class="section-head">
-        <h2 id="titre-faq">Questions fréquentes</h2>
-        <p>Tout ce que vous devez savoir avant de rejoindre les premiers pilotes.</p>
+        <h2 id="titre-faq">{faq.title}</h2>
+        <p>{faq.subtitle}</p>
       </div>
       <div class="faq">
-        {questions.map((item) => (
+        {faq.items.map((item) => (
           <details class="faq__item">
             <summary>
               <span>{item.question}</span>
@@ -206,13 +337,11 @@ const icons = {
   <!-- CTA final -->
   <section id="demo" class="band band--glow band--line" aria-labelledby="titre-demo">
     <div class="container container--narrow center">
-      <h2 id="titre-demo" class="cta-title">Voyez-la trancher</h2>
-      <p class="section-text">
-        Une tutrice, une règle, une responsable qui décide : la démo complète en 30 minutes.
-      </p>
+      <h2 id="titre-demo" class="cta-title">{final.title}</h2>
+      <p class="section-text">{final.text}</p>
       <div class="actions">
-        <a class="btn btn--primary" href={demoUrl} target="_blank" rel="noopener noreferrer">Réserver la démo</a>
-        <a class="btn btn--secondary" href="#fonctionnement">Revoir le fonctionnement</a>
+        <a class="btn btn--primary" href={demoUrl} target="_blank" rel="noopener noreferrer">{final.cta}</a>
+        <a class="btn btn--secondary" href="#fonctionnement">{final.ctaSecondary}</a>
       </div>
     </div>
   </section>

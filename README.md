@@ -9,8 +9,10 @@ third-party request, so no cookie banner.
 
 | Path | What |
 | --- | --- |
-| `src/pages/index.astro` | The landing, ported from the app repository's landing template |
-| `src/data/landing.ts` | Its copy, verbatim |
+| `docs/site-accueil-copy-v2-2.md` | The source of the site copy (2026-11-30). It prevails over v2 for the sections it replaces |
+| `docs/site-accueil-copy-v2.md` | The v2 copy (§ 2, 2026-11-26), for the sections v2.2 keeps |
+| `src/pages/index.astro` | The landing: hero, what it does, diagram, comparison, audiences, committee, pricing, beta, FAQ, final call, JSON-LD |
+| `src/data/landing.ts` | Its copy, verbatim from the copy documents, with French spacing applied once by `typo()` |
 | `src/pages/legal/[slug].astro` | `/legal/cgu`, `/legal/cgv`, `/legal/mentions-legales`, in the app shell they had (logo, signature, legal links) |
 | `src/pages/404.astro` | The 404 page, built as `dist/404.html` |
 | `src/config.ts` | `SITE_URL`, the only absolute URL of the site. The site has no link to the app |
@@ -18,7 +20,8 @@ third-party request, so no cookie banner.
 | `src/legal/SOURCE` | Where each copy comes from in the app repository, and the source commit. Never rendered |
 | `src/styles/tokens.css` | Design tokens, charter v4, shadcn names, light theme only, versioned. Copied into the app repository |
 | `src/styles/fonts.css`, `public/fonts/` | Self-hosted fonts (DM Sans, Bricolage Grotesque, Instrument Serif), SIL OFL 1.1 |
-| `public/scripts/hub.js` | The "Comment ça marche" animation. Optional: the page is complete without it |
+| `public/scripts/hub.js` | The "Comment ça se passe" animation. Optional: the page is complete without it |
+| `public/favicon.ico` | The 32x32 favicon PNG wrapped in an ICO file, for clients that ask for `/favicon.ico` |
 | `design/og-image.svg`, `public/og-image.png` | The 1200x630 sharing image: SVG source, PNG export |
 
 The legal texts are owned by the app repository. To update them, copy the
@@ -32,7 +35,9 @@ files again:
 then update the commit in `src/legal/SOURCE` and run `pnpm check:legal`. It
 compares the SHA-256 of the CGU and CGV with their sources in `LPBIA_REPO`.
 The mentions légales are left out on purpose: they name the site's host, and
-that line will differ from the app's copy. Local only: CI has no checkout of
+that line differs from the app's copy. Article 2 here names only the site's
+host (GitHub), with no sentence on the app's host (copy v2.2, § 8): after a
+copy, remove that sentence again. Local only: CI has no checkout of
 the app repository.
 
 The og:image is exported from `design/og-image.svg` with a headless browser
