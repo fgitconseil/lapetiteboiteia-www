@@ -60,7 +60,7 @@ function typo<T>(value: T): Typo<T> {
   return value as Typo<T>;
 }
 
-/** One line of an offer. "yes": check mark; "later": « Plus tard » pill; "plain": no mark. */
+/** One line of an offer. "yes": check mark; "later": « Roadmap » pill; "plain": no mark. */
 export type ItemStatus = "yes" | "later" | "plain";
 
 export interface Item {
@@ -98,7 +98,7 @@ const raw = {
 
   /** Section 1 bis. The only place, with the meta description and the JSON-LD, where « gouvernance » may appear. */
   what: {
-    eyebrow: "Gouvernance des connaissances pour vos assistants IA",
+    eyebrow: "Gouvernance des connaissances",
     title: "Les règles de votre entreprise, à jour dans les assistants de vos équipes",
     /** Two lines: a line break before « À une différence près ». */
     lead: [
@@ -136,6 +136,7 @@ const raw = {
         answer: "« Formation sécurité : 4 heures. »",
         source: "Source : document d'intégration, septembre 2026",
         badge: null,
+        decision: null,
       },
       {
         who: "Emma, tutrice",
@@ -144,6 +145,7 @@ const raw = {
         answer: "« Commande des équipements : le mercredi. »",
         source: "Source : Emma, tutrice",
         badge: null,
+        decision: null,
       },
       {
         who: "Emma, tutrice",
@@ -152,16 +154,18 @@ const raw = {
         answer: "« Deux arrivants par tuteur. »",
         source: null,
         badge: "En vigueur · changement en attente",
+        /**
+         * The « Décider » beat, played on this row: label and badge before
+         * (above), the button, then label and badge after. Without the
+         * animation, the page shows the row decided.
+         */
+        decision: {
+          button: "Décider",
+          label: "Claire a décidé : 2",
+          badge: "En vigueur",
+        },
       },
     ],
-    /** The last beat: Claire decides, the three answers agree. */
-    final: {
-      who: "Claire, RH",
-      says: "Claire ouvre le changement, clique sur « Décider » et garde deux.",
-      button: "Décider",
-      answer: "« Deux arrivants par tuteur. »",
-      source: "Source : règle RH, mars 2025",
-    },
     closing: "Si Emma avait eu raison, Claire passait à trois. Le terrain a souvent raison. Pas toujours.",
   },
 
@@ -173,34 +177,24 @@ const raw = {
     headUs: "Avec La Petite Boîte IA",
     rows: [
       {
-        situation: "Une règle change en réunion",
-        today: "Elle part dans un mail, le document attend. Chaque assistant lit ce qu'il trouve.",
-        lpbia: "Le changement part au responsable. Les assistants donnent la règle en vigueur en attendant.",
-      },
-      {
         situation: "Vous branchez un assistant sur vos documents",
-        today: "Il lit ce qu'il trouve, ancienne version comprise.",
+        today: "Il lit tout, ancienne version comprise.",
         lpbia: "Il ne sert que la règle en vigueur.",
       },
       {
-        situation: "Un collaborateur corrige une réponse",
-        today: "La correction reste dans sa conversation.",
-        lpbia: "Elle sert à son équipe, avec son nom.",
-      },
-      {
         situation: "Deux versions s'opposent",
-        today: "L'assistant en choisit une, sans le dire.",
+        today: "L'assistant choisit, sans le dire.",
         lpbia: "Le responsable du sujet décide.",
       },
       {
-        situation: "Une règle est remplacée",
-        today: "Les deux versions circulent.",
-        lpbia: "L'ancienne sort des réponses et reste dans l'historique.",
+        situation: "Un collaborateur corrige une réponse",
+        today: "Sa correction reste dans sa conversation.",
+        lpbia: "Elle sert à son équipe, avec son nom.",
       },
       {
         situation: "L'information manque",
         today: "L'assistant peut inventer.",
-        lpbia: "L'assistant peut le dire, et la question remonte au responsable.",
+        lpbia: "Il le dit, et la question remonte.",
       },
     ],
   },
@@ -224,9 +218,9 @@ const raw = {
   },
 
   pricing: {
-    title: "Un prix fixe. Celui qui tranche ne se paie jamais.",
+    title: "Une tarification simple et maîtrisable.",
     subtitle: "Responsables illimités dans les deux offres. Abonnement annuel, réglé à l'année ou au trimestre, au même prix.",
-    later: "Plus tard",
+    later: "Roadmap",
     /** Display order: Enterprise first (left, and first on phones), then Starter. */
     offers: {
       enterprise: {
@@ -296,9 +290,10 @@ const raw = {
     reassurance: "Le chargement de vos premiers documents est inclus.",
   },
 
-  beta: {
-    label: "Bêta",
-    title: "La Bêta est disponible",
+  /** « Où nous en sommes ». The word « Bêta » must not appear on the home page. */
+  available: {
+    label: "Disponible",
+    title: "La première version est disponible",
     text: "Démarrez sur une direction RH, conformité ou méthodes, avec vos propres règles. Ce qui n'est pas encore construit vous est dit au futur, sans date.",
     cta: "Voir la démo en 30 minutes",
   },

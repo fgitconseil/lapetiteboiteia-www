@@ -5,8 +5,14 @@
 // One entry at a time, in a loop: the team's sentence lights up; a pulse
 // travels from it into the La Petite Boîte IA box; the entry's label in the
 // box lights up; the pulse goes on to the answer, which stays lit; then the
-// next entry. The last entry is the « Décider » beat: the pulse leaves the
-// box towards the three answers at once. Then a pause, and it starts again.
+// next entry. The entry marked [data-flow-decide] then plays the « Décider »
+// beat: its label gives way to the « Décider » button, then to the decided
+// label, and a second pulse carries the decision to its answer, whose badge
+// changes. Then a pause, and it starts again.
+//
+// The states of that entry are elements with [data-when]: "pending",
+// "deciding", "decided" (space separated when shared). The markup ships the
+// decided state; the script toggles `hidden`.
 //
 // One requestAnimationFrame loop drives the steps. It runs only while the
 // diagram is on screen: off screen it pauses where it is and resumes on
@@ -15,8 +21,8 @@
 // Loaded WITHOUT `defer`, in <head>, on purpose: the links and the active
 // state only exist under `html[data-flux]`, set here before first paint.
 // Without JavaScript, without IntersectionObserver, or under
-// `prefers-reduced-motion`, the attribute is never set: every entry and the
-// final beat stay visible, static.
+// `prefers-reduced-motion`, the attribute is never set: every entry stays
+// visible, static, with the decided entry decided.
 //
 // No copy here: every visible text lives in the page. No SVG element is
 // created: the script only sets the `d` of paths already in the markup and
@@ -30,6 +36,7 @@
     travel: 1200,
     pause: 800,
     hold: 2200,
+    decide: 1400,
     fadeOut: 500,
     loopPause: 2500,
   };
@@ -106,7 +113,7 @@
     }
 
     /**
-     * @typedef {{ say: Element, term: Element, answers: Element[], lineIn: SVGPathElement, linesOut: SVGPathElement[] }} Entry
+     * @typedef {{ row: Element, decide: boolean, say: Element, term: Element, answers: Element[], lineIn: SVGPathElement, linesOut: SVGPathElement[] }} Entry
      * @type {Entry[]}
      */
     var entries = [];
@@ -120,6 +127,8 @@
         linesOut.push(path('.flow-line[data-row="' + r + '"][data-leg="out"][data-answer="' + a + '"]'));
       }
       entries.push({
+        row: row,
+        decide: row.hasAttribute("data-flow-decide"),
         say: must(row.querySelector("[data-flow-say]"), "sentence"),
         term: must(row.querySelector("[data-flow-term]"), "label"),
         answers: answers,
@@ -212,16 +221,47 @@
       hideDots();
     }
 
+    /**
+     * Shows the [data-when] elements of a decided entry that match the state.
+     * @param {"pending" | "deciding" | "decided"} state
+     */
+    function setState(state) {
+      entries.forEach(function (entry) {
+        if (!entry.decide) {
+          return;
+        }
+        var elements = entry.row.querySelectorAll("[data-when]");
+        for (var k = 0; k < elements.length; k++) {
+          var element = elements[k];
+          if (element instanceof HTMLElement) {
+            element.hidden = (element.getAttribute("data-when") || "").split(" ").indexOf(state) === -1;
+          }
+        }
+      });
+      // A label or a badge may change height: the links follow.
+      draw();
+    }
+
     /** @param {Element} element */
     function light(element) {
       element.setAttribute("data-active", "");
     }
 
-    // Six steps per entry, then a pause before the loop starts again.
+    // Six steps per entry, three more for the « Décider » beat, then a pause
+    // before the loop starts again.
     /** @type {Step[]} */
     var steps = [];
-    entries.forEach(function (entry) {
-      steps.push({ duration: DURATIONS.lightUp, start: function () { dimAll(); light(entry.say); } });
+    entries.forEach(function (entry, n) {
+      steps.push({
+        duration: DURATIONS.lightUp,
+        start: function () {
+          dimAll();
+          if (n === 0) {
+            setState("pending");
+          }
+          light(entry.say);
+        },
+      });
       steps.push({ duration: DURATIONS.travel, paths: [entry.lineIn], start: function () { light(entry.lineIn); } });
       steps.push({ duration: DURATIONS.pause, start: function () { hideDots(); light(entry.term); } });
       steps.push({
@@ -230,6 +270,15 @@
         start: function () { entry.linesOut.forEach(light); },
       });
       steps.push({ duration: DURATIONS.hold, start: function () { hideDots(); entry.answers.forEach(light); } });
+      if (entry.decide) {
+        steps.push({ duration: DURATIONS.decide, start: function () { setState("deciding"); } });
+        steps.push({
+          duration: DURATIONS.travel,
+          paths: entry.linesOut,
+          start: function () { setState("decided"); },
+        });
+        steps.push({ duration: DURATIONS.hold, start: hideDots });
+      }
       steps.push({ duration: DURATIONS.fadeOut, start: dimAll });
     });
     steps.push({ duration: DURATIONS.loopPause, start: dimAll });
@@ -324,6 +373,7 @@
           resizeObserver.disconnect();
         }
         dimAll();
+        setState("decided");
       },
     };
   }

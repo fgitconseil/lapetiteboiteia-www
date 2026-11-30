@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import { SITE_URL } from "../config";
 import { copy, demoUrl, jsonLd, meta } from "../data/landing";
 
-const { hero, what, flow, compare, audiences, pricing, beta, faq, final } = copy;
+const { hero, what, flow, compare, audiences, pricing, available, faq, final } = copy;
 
 /** Line icons, 24x24, stroke only. Decorative: always aria-hidden. */
 const icons = {
@@ -60,10 +60,11 @@ const offerKeys = ["enterprise", "starter"] as const;
     </div>
   </section>
 
-  <!-- Comment ça se passe: the diagram. Every row and the final beat are in
-       the markup: complete without JavaScript. public/scripts/hub.js draws the
-       links and loops a pulse through the central box, only while the diagram
-       is on screen and outside prefers-reduced-motion. -->
+  <!-- Comment ça se passe: the diagram. Every row is in the markup, row 3
+       already decided: complete without JavaScript. public/scripts/hub.js
+       draws the links and loops a pulse through the central box, plays the
+       « Décider » beat on row 3 (the [data-when] states), only while the
+       diagram is on screen and outside prefers-reduced-motion. -->
   <section id="fonctionnement" class="band" aria-labelledby="titre-fonctionnement">
     <div class="container">
       <div class="section-head">
@@ -83,9 +84,7 @@ const offerKeys = ["enterprise", "starter"] as const;
               <path class="flow-line" data-row={i} data-leg="out" data-answer="0"></path>
             </>
           ))}
-          <path class="flow-line" data-row={flow.rows.length} data-leg="in"></path>
-          {[0, 1, 2].map((j) => <path class="flow-line" data-row={flow.rows.length} data-leg="out" data-answer={j}></path>)}
-          {[0, 1, 2].map(() => <circle class="flow-dot" r="6"></circle>)}
+          <circle class="flow-dot" r="6"></circle>
         </svg>
 
         <div class="flow__head">
@@ -111,14 +110,24 @@ const offerKeys = ["enterprise", "starter"] as const;
 
         <ol class="flow__rows">
           {flow.rows.map((row) => (
-            <li class="flow-row" data-flow-row>
+            <li class="flow-row" data-flow-row data-flow-decide={row.decision ? "" : undefined}>
               <div class="flow-row__say" data-flow-say>
                 <span class="flow__icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">{icon("chat").map((d) => <path d={d}></path>)}</svg>
                 </span>
                 <p><strong>{row.who}</strong>{row.says}</p>
               </div>
-              <p class="flow-row__label" data-flow-term><span>{row.label}</span></p>
+              <p class="flow-row__label" data-flow-term>
+                {row.decision ? (
+                  <>
+                    <span data-when="pending" hidden>{row.label}</span>
+                    <span class="fake-btn" data-when="deciding" aria-hidden="true" hidden>{row.decision.button}</span>
+                    <span data-when="decided">{row.decision.label}</span>
+                  </>
+                ) : (
+                  <span>{row.label}</span>
+                )}
+              </p>
               <div class="flow-row__answers">
                 <div class="flow-row__answer" data-flow-answer>
                   <span class="flow__icon flow__icon--out" aria-hidden="true">
@@ -127,37 +136,17 @@ const offerKeys = ["enterprise", "starter"] as const;
                   <div>
                     <p class="flow-row__text">{row.answer}</p>
                     {row.source && <p class="flow-row__source">{row.source}</p>}
-                    {row.badge && <p class="badge">{row.badge}</p>}
+                    {row.decision ? (
+                      <>
+                        <p class="badge" data-when="pending deciding" hidden>{row.badge}</p>
+                        <p class="badge" data-when="decided">{row.decision.badge}</p>
+                      </>
+                    ) : null}
                   </div>
                 </div>
               </div>
             </li>
           ))}
-          <li class="flow-row flow-row--final" data-flow-row>
-            <div class="flow-row__say" data-flow-say>
-              <span class="flow__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">{icon("chat").map((d) => <path d={d}></path>)}</svg>
-              </span>
-              <div>
-                <p><strong>{flow.final.who}</strong></p>
-                <p>{flow.final.says}</p>
-              </div>
-            </div>
-            <p class="flow-row__label flow-row__label--decide" data-flow-term><span class="fake-btn" aria-hidden="true">{flow.final.button}</span></p>
-            <ul class="flow-row__answers">
-              {[0, 1, 2].map(() => (
-                <li class="flow-row__answer" data-flow-answer>
-                  <span class="flow__icon flow__icon--out" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">{icon("check").map((d) => <path d={d}></path>)}</svg>
-                  </span>
-                  <div>
-                    <p class="flow-row__text">{flow.final.answer}</p>
-                    <p class="flow-row__source">{flow.final.source}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </li>
         </ol>
       </div>
       <p class="section-text center">{flow.closing}</p>
@@ -312,13 +301,13 @@ const offerKeys = ["enterprise", "starter"] as const;
   </section>
 
   <!-- Où nous en sommes -->
-  <section class="band band--line" aria-labelledby="titre-beta">
+  <section class="band band--line" aria-labelledby="titre-disponible">
     <div class="container container--text center">
-      <p class="pill"><span class="pill__dot" aria-hidden="true"></span>{beta.label}</p>
-      <h2 id="titre-beta">{beta.title}</h2>
-      <p class="section-text">{beta.text}</p>
+      <p class="pill"><span class="pill__dot" aria-hidden="true"></span>{available.label}</p>
+      <h2 id="titre-disponible">{available.title}</h2>
+      <p class="section-text">{available.text}</p>
       <div class="actions">
-        <a class="btn btn--primary" href={demoUrl} target="_blank" rel="noopener noreferrer">{beta.cta}</a>
+        <a class="btn btn--primary" href={demoUrl} target="_blank" rel="noopener noreferrer">{available.cta}</a>
       </div>
     </div>
   </section>
