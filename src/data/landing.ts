@@ -196,7 +196,14 @@ const raw = {
         today: "L'assistant peut inventer.",
         lpbia: "Il le dit, et la question remonte.",
       },
+      {
+        situation: "Votre document n'est plus à jour",
+        today: "Personne ne sait ce qu'il faut corriger.",
+        lpbia: "Ce que vos équipes ont appris s'affichera en marge, avec le texte à reprendre.",
+      },
     ],
+    /** Under the table, in the hero's accent style. */
+    closing: "Votre IA dit la vérité dès aujourd'hui. Votre documentation la rattrapera.",
   },
 
   audiences: {
@@ -294,7 +301,7 @@ const raw = {
   available: {
     label: "Disponible",
     title: "La première version est disponible",
-    text: "Démarrez sur une direction RH, conformité ou méthodes, avec vos propres règles. Ce qui n'est pas encore construit vous est dit au futur, sans date.",
+    text: "Démarrez sur une direction RH, conformité ou méthodes, avec vos propres règles.",
     cta: "Voir la démo en 30 minutes",
   },
 

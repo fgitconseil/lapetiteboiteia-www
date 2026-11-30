@@ -3,6 +3,7 @@
 > 30/11/2026. Corrections demandées par Fayaz après la PR #2 (branche `feat/home-v2-arbitrage`). Ce document **prévaut** sur `claude/site-accueil-copy-v2.md` pour les sections qu'il remplace. Les sections non citées restent celles de la v2.
 > Sources relues : `sources-de-reference.md` (§ 4 et § 5.1), synthèse du 26/11 (§ 2.2, 2.8, 3.3, 3.4, 3.6 bis, 6), PRODUCT.md (§ 7 et § 8 : ce qui n'est pas construit se dit au futur, sans date), artefact démo v5 (onglet Abonnement et clôture « Pourquoi ça passe en comité »).
 > 30/11, second tour (PR #2) : chapeau de la section 1 bis sur deux lignes, liste à titre sur sa propre ligne, 6e entrée « Votre IA dit la vérité dès aujourd'hui », schéma animé en boucle à travers le bloc central, section 6 bis supprimée, prix en tableau comparatif, « chez Scaleway » retiré.
+> 30/11, quatrième tour (PR #2) : phrase « Ce qui n'est pas encore construit… » retirée de « Où nous en sommes », 5e ligne et phrase de clôture pour « La différence au quotidien ».
 > 30/11, troisième tour (PR #2) : surtitre de la section 1 bis raccourci, schéma à trois entrées avec le temps « Décider » sur l'entrée 3, nouveau titre des prix, tableau « La différence au quotidien » à quatre lignes, section « Où nous en sommes » sans « Bêta », pastille « Roadmap » au lieu de « Plus tard », cinq occurrences de « gouvernance » acceptées.
 > Décisions de Fayaz du 30/11 intégrées : « gouvernance » autorisé pour le SEO (§ 3), « Copilot » gardé comme mot de l'acheteur dans la FAQ (§ 7), modèle Starter = Mistral.
 
@@ -108,8 +109,11 @@ Trois colonnes : à gauche ce que disent les équipes, au centre La Petite Boît
 | Deux versions s'opposent | L'assistant choisit, sans le dire. | Le responsable du sujet décide. |
 | Un collaborateur corrige une réponse | Sa correction reste dans sa conversation. | Elle sert à son équipe, avec son nom. |
 | L'information manque | L'assistant peut inventer. | Il le dit, et la question remonte. |
+| Votre document n'est plus à jour | Personne ne sait ce qu'il faut corriger. | Ce que vos équipes ont appris s'affichera en marge, avec le texte à reprendre. |
 
-Ces quatre lignes remplacent les six lignes précédentes (v2 et v2.2).
+Ces lignes remplacent les six lignes précédentes (v2 et v2.2). La 5e ligne est ajoutée au quatrième tour (30/11).
+
+- **Phrase sous le tableau** (quatrième tour, 30/11 ; style accent du hero, serif italique, braise) : Votre IA dit la vérité dès aujourd'hui. Votre documentation la rattrapera.
 
 ---
 
@@ -166,7 +170,7 @@ Second tour (30/11) : à partir de 768 px, **un tableau comparatif** : première
 
 - **Étiquette** : Disponible
 - **H2** : La première version est disponible
-- **Texte** : inchangé (Démarrez sur une direction RH, conformité ou méthodes, avec vos propres règles. Ce qui n'est pas encore construit vous est dit au futur, sans date.)
+- **Texte** : Démarrez sur une direction RH, conformité ou méthodes, avec vos propres règles. (Quatrième tour, 30/11 : « Ce qui n'est pas encore construit vous est dit au futur, sans date. » est supprimée.)
 - **Bouton** : inchangé (« Voir la démo en 30 minutes »)
 - Le mot « Bêta » n'apparaît pas sur la page d'accueil.
 
