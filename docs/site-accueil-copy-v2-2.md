@@ -2,6 +2,7 @@
 
 > 30/11/2026. Corrections demandées par Fayaz après la PR #2 (branche `feat/home-v2-arbitrage`). Ce document **prévaut** sur `claude/site-accueil-copy-v2.md` pour les sections qu'il remplace. Les sections non citées restent celles de la v2.
 > Sources relues : `sources-de-reference.md` (§ 4 et § 5.1), synthèse du 26/11 (§ 2.2, 2.8, 3.3, 3.4, 3.6 bis, 6), PRODUCT.md (§ 7 et § 8 : ce qui n'est pas construit se dit au futur, sans date), artefact démo v5 (onglet Abonnement et clôture « Pourquoi ça passe en comité »).
+> 30/11, second tour (PR #2) : chapeau de la section 1 bis sur deux lignes, liste à titre sur sa propre ligne, 6e entrée « Votre IA dit la vérité dès aujourd'hui », schéma animé en boucle à travers le bloc central, section 6 bis supprimée, prix en tableau comparatif, « chez Scaleway » retiré.
 > Décisions de Fayaz du 30/11 intégrées : « gouvernance » autorisé pour le SEO (§ 3), « Copilot » gardé comme mot de l'acheteur dans la FAQ (§ 7), modèle Starter = Mistral.
 
 **Titres du document**
@@ -18,13 +19,14 @@
 | 2 | « Comment ça se passe » : les 3 scènes (« L'étincelle », « Le blocage », « L'alignement ») sont remplacées par le schéma animé, simplifié à 3 entrées | Titres jugés artificiels, maquettes peu lisibles (« Wiki · 2 au plus »), alignement cassé. Le schéma animé faisait déjà le travail |
 | 3 | Prologue Brévane en 3 phrases courtes | Il était sauté à la lecture, la suite devenait incompréhensible |
 | 4 | Prix : deux cartes avec des lignes alignées, dans le même ordre, en liste | Comparer d'un coup d'œil, comme l'onglet Abonnement de l'artefact. Prix mensuel affiché des deux côtés |
-| 5 | Nouvelle section 6 bis « Pourquoi ça passe en comité », avant les prix | Reprise de la clôture de l'artefact : DAF, équipes, DSI |
+| 5 | ~~Nouvelle section 6 bis « Pourquoi ça passe en comité »~~ Supprimée au second tour (30/11) | |
 | 6 | Hero H2 : « pas la machine » | Ligne de partage du 18/11 |
 | 7 | Tableau : ligne RAG ou Copilot branché sur vos documents | Première objection d'une direction IA |
 | 8 | FAQ : nouvelle question n° 2 sur Copilot et le RAG | Idem |
 | 9 | Meta, JSON-LD, « gouvernance des connaissances » | SEO |
 | 10 | Mentions légales : plus d'Hetzner | Décision du 26/11 |
 | 11 | Typographie : espaces insécables avant « : ; ? ! », dans « », entre un nombre et son unité | Le deux-points tombait seul en début de ligne |
+| 12 | Hébergement : « chez Scaleway » retiré partout (second tour, 30/11) | « Scaleway » n'apparaît plus sur le site |
 
 **Règle d'écriture v2.2** : des phrases courtes, une idée par phrase. Des listes plutôt que des paragraphes dès qu'il y a plus de deux idées.
 
@@ -54,13 +56,16 @@ Le reste du hero est inchangé.
 
 - **Surtitre** : Gouvernance des connaissances pour vos assistants IA
 - **H2** : Les règles de votre entreprise, à jour dans les assistants de vos équipes
-- **Chapeau** : Une couche de gouvernance entre vos documents et vos assistants IA. À une différence près : ce sont vos responsables qui tranchent, pas la machine. Seuls les désaccords remontent. Le reste entre directement.
-- **Liste** (une icône par ligne, phrases courtes) :
+- **Chapeau** (retour à la ligne avant « À une différence près ») :
+  Une couche de gouvernance entre vos documents et vos assistants IA.
+  À une différence près : ce sont vos responsables qui tranchent, pas la machine. Seuls les désaccords remontent. Le reste entre directement.
+- **Liste** (une icône par ligne ; le titre en gras sur sa propre ligne, le texte normal à la ligne suivante) :
   1. **Vos documents existants suffisent.** Pas de projet documentaire.
   2. **Le responsable dépose une nouvelle version.** La règle change aussitôt. L'ancienne reste dans l'historique.
   3. **Un collaborateur apprend quelque chose à son assistant.** Si ça ne contredit rien, son équipe l'a dans la minute, avec son nom.
   4. **Une information contredit une règle en vigueur.** Elle attend le responsable du sujet. En attendant, les assistants donnent la règle en vigueur.
   5. **Vos équipes restent là où elles travaillent.** Dans Claude et Vibe de Mistral avec l'offre Enterprise. Dans l'espace de discussion La Petite Boîte IA avec l'offre Starter.
+  6. **Votre IA dit la vérité dès aujourd'hui. Votre documentation la rattrapera.** Ce que vos équipes ont appris s'affichera en marge du document source, avec son auteur et le texte à reprendre. (Sans pastille « Plus tard » : le futur est dans la phrase.)
 - **Phrase de clôture** : Aucune règle en vigueur ne change sans que son responsable l'ait décidé.
 
 **Règle « gouvernance » (décision du 30/11)** : autorisé pour le SEO, et seulement à quatre endroits : la description de page, le JSON-LD, le surtitre et le chapeau de cette section. Toujours suivi de ce qui nous distingue (« vos responsables tranchent, pas la machine »). Jamais en titre H1 ou H2, jamais seul comme promesse. « Gouverne », « gouvernée » et « mémoire gouvernée » restent interdits.
@@ -90,7 +95,9 @@ Trois colonnes : à gauche ce que disent les équipes, au centre La Petite Boît
 - **Dernier temps de l'animation** : Claire ouvre le changement, clique sur « Décider » et garde deux. Les trois réponses de droite affichent « Deux arrivants par tuteur » avec la même source.
 - **Phrase sous le schéma** : Si Emma avait eu raison, Claire passait à trois. Le terrain a souvent raison. Pas toujours.
 
-**Règles d'animation** : lisible et complet sans JavaScript (les trois lignes et le résultat final sont affichés). Animation au défilement, une entrée après l'autre. Rien ne bouge avec « animations réduites ». Sur téléphone, les trois colonnes s'empilent par entrée : la phrase, puis l'étiquette, puis la réponse.
+- **Source des trois réponses du dernier temps** : Source : règle RH, mars 2025 (reprise de la v2 validée).
+
+**Règles d'animation** (second tour, 30/11) : une boucle comme le schéma d'origine. Une impulsion part de chaque phrase de gauche, entre dans le bloc central jusqu'à l'étiquette de l'entrée, qui s'allume, puis repart vers la réponse de droite. Une entrée après l'autre, puis le temps « Décider » (l'impulsion part vers les trois réponses), une pause, et la boucle reprend. Elle ne tourne que lorsque le schéma est à l'écran. Sur grand écran, les étiquettes sont dans le bloc central, à la hauteur de leur phrase et de leur réponse. Sans JavaScript ou avec « animations réduites » : l'état final, fixe, tout est affiché. Sur téléphone, les trois colonnes s'empilent par entrée : la phrase, puis l'étiquette, puis la réponse.
 
 ---
 
@@ -104,7 +111,9 @@ Les cinq autres lignes de la v2 sont inchangées.
 
 ---
 
-## 6 bis. Pourquoi ça passe en comité (nouvelle, avant les prix)
+## 6 bis. Pourquoi ça passe en comité (supprimée au second tour, 30/11)
+
+Section retirée de la page. Le texte ci-dessous est gardé pour mémoire.
 
 Reprise de la clôture de l'artefact démo v5, filtrée : seules les lignes vraies dans la Bêta sont gardées.
 
@@ -127,7 +136,7 @@ Retirées de l'artefact : « Consommation suivie chaque mois » (non confirmé d
 - **H2** : Un prix fixe. Celui qui tranche ne se paie jamais.
 - **Sous-titre** : Responsables illimités dans les deux offres. Abonnement annuel, réglé à l'année ou au trimestre, au même prix.
 
-Deux cartes, Enterprise à gauche (ancre), Starter à droite. **Les lignes sont dans le même ordre des deux côtés** pour se lire en face à face. Une coche ✓ pour ce qui existe, une pastille « Plus tard » pour ce qui n'est pas construit (PRODUCT § 7 : jamais au présent).
+Second tour (30/11) : à partir de 768 px, **un tableau comparatif** : première colonne le libellé de ligne, puis Enterprise (en-tête prune, à gauche), puis Starter. Prix et boutons dans les en-têtes de colonne. Moins de la moitié de la hauteur des anciennes cartes. En dessous de 768 px : deux cartes compactes, Enterprise d'abord, sans les libellés de ligne. **Les lignes sont dans le même ordre des deux côtés**. Une coche ✓ pour ce qui existe, une pastille « Plus tard » pour ce qui n'est pas construit (PRODUCT § 7 : jamais au présent).
 
 | Ligne | **Enterprise** | **Starter** |
 |---|---|---|
@@ -157,7 +166,9 @@ Deux cartes, Enterprise à gauche (ancre), Starter à droite. **Les lignes sont 
 
 **Exception à la règle « jamais Copilot » (décision du 30/11)** : « Copilot » apparaît uniquement dans cette question, comme mot de l'acheteur. Jamais comme assistant branché ou promis, ni ailleurs sur le site.
 
-Les autres questions de la v2 sont inchangées, renumérotées.
+Les autres questions de la v2 sont inchangées, renumérotées, sauf « Où sont mes données ? » (second tour, 30/11) :
+
+7. **Où sont mes données ?** Chaque entreprise a son espace séparé, et vos connaissances restent les vôtres. Dès son lancement chez vous, votre espace sera hébergé en France.
 
 ---
 
@@ -173,3 +184,4 @@ Article 2 : seul l'hébergeur du site (GitHub, Inc.). La phrase sur Hetzner est 
 - En plus : « L'étincelle », « Le blocage », « L'alignement », « Wiki · 2 au plus », « gouvernée », « gouverne ».
 - « Copilot » : une seule occurrence, dans la FAQ n° 2.
 - « gouvernance » : au plus quatre occurrences (description, JSON-LD, surtitre, chapeau).
+- « Scaleway » : aucune occurrence (second tour, 30/11).

@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import { SITE_URL } from "../config";
 import { copy, demoUrl, jsonLd, meta } from "../data/landing";
 
-const { hero, what, flow, compare, audiences, committee, pricing, beta, faq, final } = copy;
+const { hero, what, flow, compare, audiences, pricing, beta, faq, final } = copy;
 
 /** Line icons, 24x24, stroke only. Decorative: always aria-hidden. */
 const icons = {
@@ -11,6 +11,7 @@ const icons = {
   upload: ["M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z", "M14 2v6h6", "M12 18v-6", "m9 15 3-3 3 3"],
   chat: ["M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"],
   lock: ["M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z", "M7 11V7a5 5 0 0 1 10 0v4"],
+  book: ["M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20", "M8 7h8", "M8 11h6"],
   users: ["M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2", "M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z", "M22 21v-2a4 4 0 0 0-3-3.87", "M16 3.13a4 4 0 0 1 0 7.75"],
   check: ["M20 6 9 17l-5-5"],
   clock: ["M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z", "M12 6v6l4 2"],
@@ -41,7 +42,7 @@ const offerKeys = ["enterprise", "starter"] as const;
       <div class="section-head">
         <p class="eyebrow">{what.eyebrow}</p>
         <h2 id="titre-ce-que-fait">{what.title}</h2>
-        <p>{what.lead}</p>
+        <p>{what.lead[0]}<br />{what.lead[1]}</p>
       </div>
       <ul class="what">
         {what.items.map((item) => (
@@ -59,9 +60,10 @@ const offerKeys = ["enterprise", "starter"] as const;
     </div>
   </section>
 
-  <!-- Comment ça se passe: the diagram. Complete without JavaScript: every row
-       and the final beat are in the markup. public/scripts/hub.js only reveals
-       them one after the other, outside prefers-reduced-motion. -->
+  <!-- Comment ça se passe: the diagram. Every row and the final beat are in
+       the markup: complete without JavaScript. public/scripts/hub.js draws the
+       links and loops a pulse through the central box, only while the diagram
+       is on screen and outside prefers-reduced-motion. -->
   <section id="fonctionnement" class="band" aria-labelledby="titre-fonctionnement">
     <div class="container">
       <div class="section-head">
@@ -73,6 +75,19 @@ const offerKeys = ["enterprise", "starter"] as const;
       </ul>
 
       <div class="flow" data-flow>
+        <div class="flow__box" aria-hidden="true"></div>
+        <svg class="flow-links" aria-hidden="true" focusable="false">
+          {flow.rows.map((_, i) => (
+            <>
+              <path class="flow-line" data-row={i} data-leg="in"></path>
+              <path class="flow-line" data-row={i} data-leg="out" data-answer="0"></path>
+            </>
+          ))}
+          <path class="flow-line" data-row={flow.rows.length} data-leg="in"></path>
+          {[0, 1, 2].map((j) => <path class="flow-line" data-row={flow.rows.length} data-leg="out" data-answer={j}></path>)}
+          {[0, 1, 2].map(() => <circle class="flow-dot" r="6"></circle>)}
+        </svg>
+
         <div class="flow__head">
           <p class="flow__legend">
             <span class="flow__icon" aria-hidden="true">
@@ -97,40 +112,41 @@ const offerKeys = ["enterprise", "starter"] as const;
         <ol class="flow__rows">
           {flow.rows.map((row) => (
             <li class="flow-row" data-flow-row>
-              <div class="flow-row__say">
+              <div class="flow-row__say" data-flow-say>
                 <span class="flow__icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">{icon("chat").map((d) => <path d={d}></path>)}</svg>
                 </span>
                 <p><strong>{row.who}</strong>{row.says}</p>
               </div>
-              <p class="flow-row__label"><span>{row.label}</span></p>
-              <div class="flow-row__answer">
-                <span class="flow__icon flow__icon--out" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">{icon("check").map((d) => <path d={d}></path>)}</svg>
-                </span>
-                <div>
-                  <p class="flow-row__text">{row.answer}</p>
-                  {row.source && <p class="flow-row__source">{row.source}</p>}
-                  {row.badge && <p class="badge">{row.badge}</p>}
+              <p class="flow-row__label" data-flow-term><span>{row.label}</span></p>
+              <div class="flow-row__answers">
+                <div class="flow-row__answer" data-flow-answer>
+                  <span class="flow__icon flow__icon--out" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">{icon("check").map((d) => <path d={d}></path>)}</svg>
+                  </span>
+                  <div>
+                    <p class="flow-row__text">{row.answer}</p>
+                    {row.source && <p class="flow-row__source">{row.source}</p>}
+                    {row.badge && <p class="badge">{row.badge}</p>}
+                  </div>
                 </div>
               </div>
             </li>
           ))}
           <li class="flow-row flow-row--final" data-flow-row>
-            <div class="flow-row__say">
+            <div class="flow-row__say" data-flow-say>
               <span class="flow__icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">{icon("chat").map((d) => <path d={d}></path>)}</svg>
               </span>
               <div>
                 <p><strong>{flow.final.who}</strong></p>
                 <p>{flow.final.says}</p>
-                <span class="fake-btn" aria-hidden="true">{flow.final.button}</span>
               </div>
             </div>
-            <p class="flow-row__label" aria-hidden="true"></p>
+            <p class="flow-row__label flow-row__label--decide" data-flow-term><span class="fake-btn" aria-hidden="true">{flow.final.button}</span></p>
             <ul class="flow-row__answers">
-              {[1, 2, 3].map(() => (
-                <li class="flow-row__answer">
+              {[0, 1, 2].map(() => (
+                <li class="flow-row__answer" data-flow-answer>
                   <span class="flow__icon flow__icon--out" aria-hidden="true">
                     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">{icon("check").map((d) => <path d={d}></path>)}</svg>
                   </span>
@@ -195,59 +211,48 @@ const offerKeys = ["enterprise", "starter"] as const;
     </div>
   </section>
 
-  <!-- 6 bis. Pourquoi ça passe en comité -->
-  <section class="band band--white" aria-labelledby="titre-comite">
+  <!-- Prix. From 768px: one comparison table, Enterprise left. Below: two
+       compact cards, Enterprise first, without the row labels. Both carry the
+       same lines; CSS shows one or the other. -->
+  <section id="prix" class="band band--white band--compact" aria-labelledby="titre-prix">
     <div class="container">
-      <div class="section-head">
-        <p class="eyebrow">{committee.eyebrow}</p>
-        <h2 id="titre-comite">{committee.title}</h2>
-      </div>
-      <ul class="pillars">
-        {committee.cards.map((card) => (
-          <li class="card">
-            <p class="eyebrow">{card.audience}</p>
-            <h3>{card.title}</h3>
-            <ul class="checklist">
-              {card.lines.map((line) => (
-                <li>
-                  <svg class="checklist__icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">{icon("check").map((d) => <path d={d}></path>)}</svg>
-                  <span>{line}</span>
-                </li>
-              ))}
-            </ul>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
-
-  <!-- Prix: Enterprise first in the source, so first on phones and left on wide
-       screens. Same lines in the same order in both cards; from 768px a CSS
-       subgrid keeps each line level with its counterpart. -->
-  <section id="prix" class="band" aria-labelledby="titre-prix">
-    <div class="container">
-      <div class="section-head">
+      <div class="section-head section-head--tight">
         <h2 id="titre-prix">{pricing.title}</h2>
         <p>{pricing.subtitle}</p>
       </div>
-      <ul class="offers">
-        {offerKeys.map((key) => {
-          const offer = pricing.offers[key];
-          return (
-            <li class:list={["offer", { "offer--dark": key === "enterprise" }]}>
-              <div class="offer__head">
-                <p class="offer__label">{offer.label}</p>
-                <h3 class="offer__name">{offer.name}</h3>
-                <p class="offer__price">{offer.price}</p>
-                <p class="offer__detail">{offer.monthly}</p>
-              </div>
-              <ul class="offer__rows">
-                {pricing.rows.map((row) => {
-                  const items = row[key];
-                  return items ? (
-                    <li class="offer__row">
-                      <p class="offer__row-label">{row.label}</p>
-                      <ul class="offer__items">
+
+      <table class="price-table">
+        <thead>
+          <tr>
+            <td></td>
+            {offerKeys.map((key) => {
+              const offer = pricing.offers[key];
+              return (
+                <th scope="col" class:list={["price-table__offer", { "price-table__offer--dark": key === "enterprise" }]}>
+                  <span class="price-table__top">
+                    <span class="price-table__name">{offer.name}</span>
+                    <span class="offer__label">{offer.label}</span>
+                  </span>
+                  <span class="price-table__price">{offer.price}</span>
+                  <span class="price-table__deal">
+                    <span class="price-table__monthly">{offer.monthly}</span>
+                    <a class="btn btn--primary btn--small price-table__cta" href={demoUrl} target="_blank" rel="noopener noreferrer">{offer.cta}</a>
+                  </span>
+                </th>
+              );
+            })}
+          </tr>
+        </thead>
+        <tbody>
+          {pricing.rows.map((row) => (
+            <tr>
+              <th scope="row">{row.label}</th>
+              {offerKeys.map((key) => {
+                const items = row[key];
+                return (
+                  <td class:list={{ "price-table__ent": key === "enterprise" }}>
+                    {items && (
+                      <ul class="offer__items offer__items--inline">
                         {items.map((item) => (
                           <li class:list={["offer__item", `offer__item--${item.status}`]}>
                             {item.status !== "plain" && (
@@ -260,17 +265,45 @@ const offerKeys = ["enterprise", "starter"] as const;
                           </li>
                         ))}
                       </ul>
-                    </li>
-                  ) : (
-                    <li class="offer__row offer__row--empty" aria-hidden="true"></li>
-                  );
-                })}
+                    )}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <ul class="offers">
+        {offerKeys.map((key) => {
+          const offer = pricing.offers[key];
+          return (
+            <li class:list={["offer", { "offer--dark": key === "enterprise" }]}>
+              <p class="offer__top">
+                <span class="offer__name">{offer.name}</span>
+                <span class="offer__label">{offer.label}</span>
+              </p>
+              <p class="offer__price">{offer.price}</p>
+              <p class="offer__detail">{offer.monthly}</p>
+              <ul class="offer__items">
+                {pricing.rows.flatMap((row) => row[key] ?? []).map((item) => (
+                  <li class:list={["offer__item", `offer__item--${item.status}`]}>
+                    {item.status !== "plain" && (
+                      <svg class="offer__mark" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width={item.status === "yes" ? "2.5" : "2"} stroke-linecap="round" stroke-linejoin="round" focusable="false">{icon(item.status === "yes" ? "check" : "clock").map((d) => <path d={d}></path>)}</svg>
+                    )}
+                    <span class="offer__text">
+                      {item.text}
+                      {item.status === "later" && <span class="later">{pricing.later}</span>}
+                    </span>
+                  </li>
+                ))}
               </ul>
               <a class="btn btn--primary offer__cta" href={demoUrl} target="_blank" rel="noopener noreferrer">{offer.cta}</a>
             </li>
           );
         })}
       </ul>
+
       <div class="offers__notes">
         <p>{pricing.tokens}</p>
         <p class="offers__reassurance">{pricing.reassurance}</p>
@@ -279,7 +312,7 @@ const offerKeys = ["enterprise", "starter"] as const;
   </section>
 
   <!-- Où nous en sommes -->
-  <section class="band band--white band--line" aria-labelledby="titre-beta">
+  <section class="band band--line" aria-labelledby="titre-beta">
     <div class="container container--text center">
       <p class="pill"><span class="pill__dot" aria-hidden="true"></span>{beta.label}</p>
       <h2 id="titre-beta">{beta.title}</h2>
@@ -291,7 +324,7 @@ const offerKeys = ["enterprise", "starter"] as const;
   </section>
 
   <!-- FAQ -->
-  <section class="band band--line" aria-labelledby="titre-faq">
+  <section class="band band--white band--line" aria-labelledby="titre-faq">
     <div class="container container--faq">
       <div class="section-head">
         <h2 id="titre-faq">{faq.title}</h2>

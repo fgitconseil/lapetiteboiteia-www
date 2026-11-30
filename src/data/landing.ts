@@ -5,7 +5,7 @@
 // French spacing is applied here, once, by typo() on the whole `copy` object:
 // write plain spaces in the strings below, never no-break spaces by hand.
 
-/** Assistants that are connected and tested. Section 1 bis, the offers, the committee cards and the FAQ read them here. */
+/** Assistants that are connected and tested. Section 1 bis, the offers and the FAQ read them here. */
 export const assistants: readonly string[] = ["Claude", "Vibe de Mistral"];
 
 /** Booking link shared by every « Voir la démo » call to action. A plain link: no embed, no script. */
@@ -60,7 +60,7 @@ function typo<T>(value: T): Typo<T> {
   return value as Typo<T>;
 }
 
-/** One line of an offer or of a committee card. "yes": check mark; "later": « Plus tard » pill; "plain": no mark. */
+/** One line of an offer. "yes": check mark; "later": « Plus tard » pill; "plain": no mark. */
 export type ItemStatus = "yes" | "later" | "plain";
 
 export interface Item {
@@ -100,13 +100,18 @@ const raw = {
   what: {
     eyebrow: "Gouvernance des connaissances pour vos assistants IA",
     title: "Les règles de votre entreprise, à jour dans les assistants de vos équipes",
-    lead: "Une couche de gouvernance entre vos documents et vos assistants IA. À une différence près : ce sont vos responsables qui tranchent, pas la machine. Seuls les désaccords remontent. Le reste entre directement.",
+    /** Two lines: a line break before « À une différence près ». */
+    lead: [
+      "Une couche de gouvernance entre vos documents et vos assistants IA.",
+      "À une différence près : ce sont vos responsables qui tranchent, pas la machine. Seuls les désaccords remontent. Le reste entre directement.",
+    ],
     items: [
       { icon: "file", strong: "Vos documents existants suffisent.", rest: "Pas de projet documentaire." },
       { icon: "upload", strong: "Le responsable dépose une nouvelle version.", rest: "La règle change aussitôt. L'ancienne reste dans l'historique." },
       { icon: "chat", strong: "Un collaborateur apprend quelque chose à son assistant.", rest: "Si ça ne contredit rien, son équipe l'a dans la minute, avec son nom." },
       { icon: "lock", strong: "Une information contredit une règle en vigueur.", rest: "Elle attend le responsable du sujet. En attendant, les assistants donnent la règle en vigueur." },
       { icon: "users", strong: "Vos équipes restent là où elles travaillent.", rest: `Dans ${enumerate(assistants, "et")} avec l'offre Enterprise. Dans l'espace de discussion La Petite Boîte IA avec l'offre Starter.` },
+      { icon: "book", strong: "Votre IA dit la vérité dès aujourd'hui. Votre documentation la rattrapera.", rest: "Ce que vos équipes ont appris s'affichera en marge du document source, avec son auteur et le texte à reprendre." },
     ],
     closing: "Aucune règle en vigueur ne change sans que son responsable l'ait décidé.",
   },
@@ -214,41 +219,6 @@ const raw = {
       {
         name: "Méthodes et opérations",
         scene: "Un mode opératoire corrigé par un chef d'atelier. Sa correction sert à l'équipe, et la contradiction avec la fiche de poste part au responsable.",
-      },
-    ],
-  },
-
-  committee: {
-    eyebrow: "Pourquoi ça passe en comité",
-    title: "Trois raisons de dire oui : le budget, l'adoption, l'échelle",
-    cards: [
-      {
-        audience: "Pour la DAF",
-        title: "Un coût prévisible",
-        lines: [
-          "Abonnement annuel fixe",
-          "Aucun token revendu",
-          "Moins de tokens : le modèle reçoit la règle, pas le document entier",
-        ],
-      },
-      {
-        audience: "Pour les équipes",
-        title: "Une adoption sans friction",
-        lines: [
-          "Rien à installer : un code par e-mail, pas de mot de passe",
-          "Le responsable décide en un clic",
-          "Ce qu'un collègue apprend sert à son équipe, tout de suite",
-          "Chaque réponse cite sa source et son statut",
-        ],
-      },
-      {
-        audience: "Pour la DSI",
-        title: "Une économie d'échelle",
-        lines: [
-          "Aucune connexion au SI pour démarrer",
-          "Un responsable par sujet : aucune règle en vigueur ne change sans lui",
-          `La même base dans ${enumerate(assistants, "et")}, avec l'offre Enterprise`,
-        ],
       },
     ],
   },
@@ -369,7 +339,7 @@ const raw = {
       {
         question: "Où sont mes données ?",
         answer:
-          "Chaque entreprise a son espace séparé, et vos connaissances restent les vôtres. Dès son lancement chez vous, votre espace sera hébergé en France, chez Scaleway.",
+          "Chaque entreprise a son espace séparé, et vos connaissances restent les vôtres. Dès son lancement chez vous, votre espace sera hébergé en France.",
       },
       {
         question: "Combien coûtent les tokens ?",

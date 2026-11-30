@@ -517,18 +517,22 @@ a {
   color: var(--muted-foreground);
 }
 
+/* The title on its own line, the text on the next. */
 .what__item strong {
+  display: block;
+  margin-bottom: 0.125rem;
   color: var(--foreground);
 }
 
 /* ---------- Flow (Comment ça se passe) ----------
- * Head: legend, core block, legend. Then one row per entry: what the team
- * says, the link with its label, what the assistants answer. Stacked per row
- * below 1024px (sentence, label, answer), three columns above.
+ * Phone first: the head (legends and the La Petite Boîte IA box), then one
+ * block per entry: sentence, label, answer. From 1024px: three columns, the
+ * prune box (.flow__box) spans the middle column behind the labels, so each
+ * label sits inside the box, level with its sentence and its answer.
  *
- * The hidden state only exists under html[data-flux] (set by
- * public/scripts/hub.js) and outside prefers-reduced-motion. Only opacity
- * and transform change, never layout. */
+ * The links, the pulse and the active state only exist under html[data-flux]
+ * (set by public/scripts/hub.js) and outside prefers-reduced-motion. Nothing
+ * is dimmed: the active entry is outlined, so every text keeps its contrast. */
 .flow-context {
   display: grid;
   gap: 0.5rem;
@@ -554,6 +558,31 @@ a {
   height: 0.5rem;
   border-radius: var(--radius-pill);
   background: var(--braise);
+}
+
+.flow {
+  position: relative;
+}
+
+.flow__box {
+  display: none;
+}
+
+.flow-links {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.flow__head,
+.flow__rows {
+  position: relative;
+  z-index: 2;
 }
 
 .flow__head {
@@ -646,6 +675,7 @@ a {
   border-radius: var(--radius-l);
   background: var(--card);
   box-shadow: var(--shadow-s);
+  transition: border-color 400ms ease, box-shadow 400ms ease;
 }
 
 .flow-row__say p {
@@ -663,7 +693,15 @@ a {
   color: var(--muted-foreground);
 }
 
-/* The link: a vertical line on phones, horizontal from 1024px, with the label on it. */
+.flow-row__answers {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Phone: the link is a vertical line, the label a pill on it. */
 .flow-row__label {
   position: relative;
   display: flex;
@@ -682,11 +720,13 @@ a {
   width: 2px;
   margin-left: -1px;
   background: var(--braise);
-  transform-origin: top;
 }
 
 .flow-row__label span {
   position: relative;
+}
+
+.flow-row__label span:not(.fake-btn) {
   max-width: 18rem;
   padding: 0.375rem 0.875rem;
   border: 1px solid var(--border);
@@ -697,22 +737,7 @@ a {
   font-weight: 700;
   line-height: 1.35;
   text-align: center;
-}
-
-.flow-row__answers {
-  display: grid;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.flow-row--final .flow-row__say {
-  border-color: var(--braise-ink);
-}
-
-.flow-row--final .fake-btn {
-  margin-top: 0.75rem;
+  transition: background-color 400ms ease, color 400ms ease, border-color 400ms ease, box-shadow 400ms ease;
 }
 
 .badge {
@@ -742,18 +767,63 @@ a {
   box-shadow: 0 10px 24px -12px var(--braise-glow);
   cursor: default;
   user-select: none;
+  outline: 3px solid transparent;
+  outline-offset: 3px;
+  transition: outline-color 300ms ease;
 }
 
+.flow-line {
+  fill: none;
+  stroke: var(--brume);
+  stroke-opacity: 0.7;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 6;
+  transition: stroke 400ms ease, stroke-opacity 400ms ease;
+}
+
+.flow-dot {
+  fill: var(--braise);
+  opacity: 0;
+  filter: drop-shadow(0 0 6px var(--braise));
+}
+
+/* Four grid rows below the head: the three entries and the final beat
+ * (copy.flow.rows in landing.ts, plus flow.final). */
 @media (min-width: 1024px) {
-  .flow__head,
-  .flow-row {
-    grid-template-columns: minmax(0, 1fr) 16rem minmax(0, 1fr);
-    align-items: center;
+  .flow {
+    display: grid;
+    margin: 4rem 0 3.5rem;
+    grid-template-columns: minmax(0, 1fr) 17rem minmax(0, 1fr);
+    grid-template-rows: auto repeat(4, auto);
+    column-gap: 6rem;
+    row-gap: 1.5rem;
+  }
+
+  .flow__box {
+    display: block;
+    position: relative;
+    z-index: 0;
+    grid-column: 2;
+    grid-row: 1 / -1;
+    margin: -1.5rem -1rem;
+    border-radius: var(--radius-xl);
+    background: var(--prune);
+    box-shadow: var(--shadow-l);
   }
 
   .flow__head {
-    gap: 0;
-    margin-bottom: 2rem;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    grid-template-columns: subgrid;
+    gap: normal;
+    align-items: center;
+    margin: 0;
+  }
+
+  .flow-core {
+    padding: 0 0 0.5rem;
+    background: none;
+    box-shadow: none;
   }
 
   .flow__legend--out {
@@ -761,121 +831,90 @@ a {
   }
 
   .flow__rows {
-    gap: 1.5rem;
+    grid-column: 1 / -1;
+    grid-row: 2 / -1;
+    grid-template-columns: subgrid;
+    grid-template-rows: subgrid;
+    gap: normal;
+  }
+
+  .flow-row {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
   }
 
   .flow-row__label {
-    align-self: stretch;
-    padding: 0 0.75rem;
+    min-height: 0;
+    padding: 0;
   }
 
   .flow-row__label::before {
-    top: 50%;
-    bottom: auto;
-    left: 0;
-    right: 0;
-    width: auto;
-    height: 2px;
-    margin: -1px 0 0;
-    transform-origin: left;
+    display: none;
+  }
+
+  .flow-row__label span:not(.fake-btn) {
+    display: block;
+    width: 100%;
+    max-width: none;
+    padding: 0.625rem 0.75rem;
+    border-color: var(--on-dark-border);
+    border-radius: var(--radius-m);
+    background: var(--on-dark-fill);
+    color: var(--on-dark);
+    font-size: 0.875rem;
   }
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
-  html[data-flux] .flow-row__say,
-  html[data-flux] .flow-row__label span,
-  html[data-flux] .flow-row__answer {
-    opacity: 0;
-    transform: translateY(0.5rem);
-    transition: opacity 400ms ease, transform 400ms ease;
+  html[data-flux] .flow-links {
+    display: block;
   }
 
   html[data-flux] .flow-row__label::before {
-    transform: scaleY(0);
-    transition: transform 500ms ease 300ms;
+    display: none;
   }
 
-  html[data-flux] .flow-row[data-shown] .flow-row__say,
-  html[data-flux] .flow-row[data-shown] .flow-row__label span,
-  html[data-flux] .flow-row[data-shown] .flow-row__answer {
-    opacity: 1;
-    transform: none;
+  html[data-flux] .flow-row__say[data-active],
+  html[data-flux] .flow-row__answer[data-active] {
+    border-color: var(--braise);
+    box-shadow: 0 0 0 3px var(--braise-glow), var(--shadow-m);
   }
 
-  html[data-flux] .flow-row[data-shown] .flow-row__label::before {
-    transform: none;
+  html[data-flux] .flow-row__label[data-active] span:not(.fake-btn) {
+    border-color: var(--braise-soft);
+    background: var(--braise);
+    color: var(--on-braise);
+    box-shadow: 0 0 24px var(--braise-glow);
   }
 
-  html[data-flux] .flow-row[data-shown] .flow-row__label span {
-    transition-delay: 700ms;
-  }
-
-  html[data-flux] .flow-row[data-shown] .flow-row__answer {
-    transition-delay: 1000ms;
-  }
-
-  /* Final beat: « Décider » lights up, then the three answers, one by one. */
-  html[data-flux] .flow-row--final .fake-btn {
-    transition: box-shadow 300ms ease 600ms, outline-color 300ms ease 600ms;
-    outline: 3px solid transparent;
-    outline-offset: 3px;
-  }
-
-  html[data-flux] .flow-row--final[data-shown] .fake-btn {
+  html[data-flux] .flow-row__label[data-active] .fake-btn {
     outline-color: var(--ring);
   }
 
-  html[data-flux] .flow-row--final[data-shown] .flow-row__answer:nth-child(2) {
-    transition-delay: 1300ms;
-  }
-
-  html[data-flux] .flow-row--final[data-shown] .flow-row__answer:nth-child(3) {
-    transition-delay: 1600ms;
+  html[data-flux] .flow-line[data-active] {
+    stroke: var(--braise);
+    stroke-opacity: 0.9;
   }
 }
 
-@media screen and (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
-  html[data-flux] .flow-row__label::before {
-    transform: scaleX(0);
-  }
+/* ---------- Prices ----------
+ * Phone first: two compact cards, Enterprise first, no row labels.
+ * From 768px: one table, row labels first, then Enterprise (prune header),
+ * then Starter; the cards are hidden. Both carry the same lines. */
+.band--compact .section-head--tight {
+  max-width: 60rem;
+  margin-bottom: 2rem;
 }
 
-/* ---------- Check lists (committee cards) ---------- */
-.card .eyebrow {
-  margin-bottom: 0.5rem;
+.price-table {
+  display: none;
 }
 
-.checklist {
-  display: grid;
-  gap: 0.75rem;
-  margin: 1.25rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.checklist li {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.625rem;
-  color: var(--foreground);
-}
-
-.checklist__icon {
-  flex: none;
-  margin-top: 0.2em;
-  color: var(--success);
-}
-
-/* ---------- Offers (Prix) ----------
- * Enterprise comes first in the source: first on phones, left from 768px.
- * From 768px each card is a subgrid of the same rows (head, nine lines,
- * button), so every line faces its counterpart. Without subgrid support the
- * cards stay readable, just not level. */
 .offers {
   display: grid;
-  gap: 1.5rem;
-  max-width: 64rem;
-  margin: 0 auto;
+  gap: 1rem;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -883,35 +922,44 @@ a {
 .offer {
   display: flex;
   flex-direction: column;
-  padding: 2rem 1.5rem;
+  padding: 1.25rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
   background: var(--card);
   box-shadow: var(--shadow-s);
 }
 
+.offer__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.offer__name {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--foreground);
+}
+
 .offer__label {
   display: inline-block;
-  padding: 0.25rem 0.75rem;
+  padding: 0.125rem 0.625rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
   background: var(--accent);
   color: var(--braise-ink);
+  font-family: var(--font-body);
   font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-}
-
-.offer__name {
-  margin: 1rem 0 0.5rem;
-  font-size: 1.5rem;
-  line-height: 1.2;
-  font-weight: 800;
+  letter-spacing: 0.02em;
 }
 
 .offer__price {
+  margin-top: 0.5rem;
   font-family: var(--font-display);
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   font-weight: 800;
   line-height: 1.2;
   letter-spacing: -0.02em;
@@ -919,41 +967,16 @@ a {
 }
 
 .offer__detail {
-  margin-top: 0.25rem;
-  color: var(--muted-foreground);
-}
-
-.offer__rows,
-.offer__items {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.offer__rows {
-  display: grid;
-  margin: 1.5rem 0 2rem;
-}
-
-.offer__row {
-  padding: 0.875rem 0;
-  border-top: 1px solid var(--border);
-}
-
-.offer__row--empty {
-  display: none;
-}
-
-.offer__row-label {
-  margin-bottom: 0.375rem;
-  font-size: 0.8125rem;
-  font-weight: 700;
   color: var(--muted-foreground);
 }
 
 .offer__items {
   display: grid;
   gap: 0.375rem;
+  margin: 1rem 0 1.25rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9375rem;
 }
 
 .offer__item {
@@ -973,21 +996,15 @@ a {
   min-width: 0;
 }
 
-.offer__text .later {
-  display: inline-block;
-  margin-left: 0.375rem;
-}
-
-.offer__item--later {
-  color: var(--muted-foreground);
-}
-
+.offer__item--later,
 .offer__item--later .offer__mark {
   color: var(--muted-foreground);
 }
 
 .later {
-  padding: 0.125rem 0.5rem;
+  display: inline-block;
+  margin-left: 0.375rem;
+  padding: 0 0.5rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
   background: var(--muted);
@@ -1005,13 +1022,6 @@ a {
 .offer--dark {
   border-color: var(--prune-border);
   background: var(--prune);
-  box-shadow: var(--shadow-l);
-}
-
-.offer--dark .offer__label {
-  border-color: var(--on-dark-border);
-  background: transparent;
-  color: var(--braise);
 }
 
 .offer--dark .offer__name,
@@ -1021,7 +1031,6 @@ a {
 }
 
 .offer--dark .offer__detail,
-.offer--dark .offer__row-label,
 .offer--dark .offer__item--later,
 .offer--dark .offer__item--later .offer__mark {
   color: var(--brume);
@@ -1031,64 +1040,178 @@ a {
   color: var(--braise);
 }
 
-.offer--dark .offer__row {
-  border-top-color: var(--on-dark-border);
+.offer--dark .offer__label,
+.offer--dark .later,
+.price-table__offer--dark .offer__label {
+  border-color: var(--on-dark-border);
+  background: transparent;
+  color: var(--braise);
 }
 
 .offer--dark .later {
-  border-color: var(--on-dark-border);
-  background: transparent;
   color: var(--brume);
 }
 
-.offer--dark :focus-visible {
+.offer--dark :focus-visible,
+.price-table__offer--dark :focus-visible {
   outline-color: var(--braise);
 }
 
 .offers__notes {
   max-width: 48rem;
-  margin: 2.5rem auto 0;
+  margin: 1.5rem auto 0;
   text-align: center;
+  font-size: 0.9375rem;
   color: var(--muted-foreground);
 }
 
 .offers__reassurance {
-  margin-top: 1rem;
+  margin-top: 0.5rem;
   font-weight: 700;
   color: var(--foreground);
 }
 
 @media (min-width: 768px) {
+  .band--compact {
+    padding: 3rem 0;
+  }
+
+  .band--compact .section-head--tight {
+    margin-bottom: 1.5rem;
+  }
+
   .offers {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 2rem;
-    row-gap: 0;
+    display: none;
   }
 
-  .offer {
-    display: grid;
-    grid-row: span 11;
-    grid-template-rows: subgrid;
-    row-gap: 0;
-    padding: 2.5rem;
+  .price-table {
+    display: table;
+    width: 100%;
+    max-width: 76rem;
+    margin: 0 auto;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    text-align: left;
   }
 
-  .offer__rows {
-    grid-row: span 9;
-    grid-template-rows: subgrid;
+  .price-table thead td {
+    width: 25%;
   }
 
-  .offer__row--empty {
+  .price-table__offer {
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--border);
+    border-bottom: 0;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    background: var(--card);
+    vertical-align: top;
+    font-weight: 400;
+  }
+
+  .price-table__offer--dark {
+    border-color: var(--prune-border);
+    background: var(--prune);
+    color: var(--on-dark);
+  }
+
+  .price-table__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 0.75rem;
+  }
+
+  .price-table__name {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--foreground);
+  }
+
+  .price-table__price {
     display: block;
+    margin-top: 0.375rem;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--foreground);
   }
 
-  .offer__cta {
-    margin-top: 0;
-    align-self: end;
+  .price-table__monthly {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--muted-foreground);
   }
 
-  .offer__price {
-    font-size: 2rem;
+  .price-table__offer--dark .price-table__name,
+  .price-table__offer--dark .price-table__price {
+    color: var(--on-dark);
+  }
+
+  .price-table__offer--dark .price-table__monthly {
+    color: var(--brume);
+  }
+
+  .price-table__deal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-top: 0.25rem;
+  }
+
+  .price-table__cta {
+    flex: none;
+  }
+
+  .price-table tbody th,
+  .price-table tbody td {
+    padding: 0.375rem 1rem;
+    border-top: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  .price-table tbody th {
+    padding-left: 0;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--foreground);
+  }
+
+  .price-table tbody td {
+    border-right: 1px solid var(--border);
+    background: var(--card);
+  }
+
+  .price-table tbody td.price-table__ent {
+    border-left: 1px solid var(--border);
+    background: var(--background);
+  }
+
+  .price-table tbody tr:last-child td {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .price-table tbody tr:last-child td:last-child {
+    border-bottom-right-radius: var(--radius-l);
+  }
+
+  .price-table tbody tr:last-child td.price-table__ent {
+    border-bottom-left-radius: var(--radius-l);
+  }
+
+  .offer__items--inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.125rem 1.25rem;
+    margin: 0;
+    font-size: inherit;
   }
 }
 
